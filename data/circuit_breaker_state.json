@@ -1,0 +1,15 @@
+{
+  "current_state": "NORMAL",
+  "position_multiplier": 1.0,
+  "consecutive_recovery_count": 0,
+  "halt_reason": null,
+  "halt_time": null,
+  "thresholds": {
+    "warn_drawdown": 0.02,
+    "halt_drawdown": 0.04,
+    "warn_drift": 0.03,
+    "halt_drift": 0.05,
+    "recovery_drawdown": 0.01,
+    "recovery_patience_periods": 2
+  }
+}

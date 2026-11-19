@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuantFlow · 量化 ML 平台</title>
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261110c">
+    <link rel="icon" type="image/png" href="/favicon.png?v=20261110c">
+    <style>
+        /* ============ 墨 · Ink 主题系统（全量对齐 shared/theme.css & launcher/hub.html） ============ */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            /* 暖调近黑核心底色与面板 */
+            --bg:            #211d16;
+            --surface:       #292419;
+            --surface-hi:    #332d21;
+            --surface-hover: #3e3729;
+
+            /* 1px 细线系统 */
+            --line:          rgba(240, 235, 224, 0.12);
+            --line-strong:   rgba(240, 235, 224, 0.20);
+            --border:        rgba(240, 235, 224, 0.12);
+
+            /* 文字阶梯 (WCAG AA 达标) */
+            --text:          #f0ebe0;
+            --text2:         #cfc3ae;
+            --text-dim:      #cfc3ae;
+            --text-faint:    #b3a892;
+
+            /* 传统国风五色与中国股市标准色：红涨绿跌 */
+            --zhu:           #d4544a;  /* 朱砂红 · 涨 / 强化 / 重点 */
+            --qing:          #569a78;  /* 绿青 · 跌 / 平稳 */
+            --zhe:           #c9995a;  /* 赭石 · 警示 / 核心指标 */
+            --dai:           #6f92b5;  /* 黛蓝 · 辅助信息 */
+            --lan:           #7fa8d8;  /* 霁蓝 · 链接 / 强调 */
+
+            /* 兼容与映射旧变量名 */
+            --card:          var(--surface);
+            --card-hover:    var(--surface-hi);
+            --accent:        var(--zhe);
+            --accent2:       #8a6f9e;
+            --green:         var(--zhu);   /* 涨 · 朱砂红 */
+            --red:           var(--qing);  /* 跌 · 青瓷绿 */
+            --blue:          var(--dai);
+            --orange:        var(--zhe);
+            --pink:          #8a6f9e;
+
+            /* 字体排印 */
+            --serif:         Georgia, "Songti SC", "SimSun", "Noto Serif CJK SC", STSong, serif;
+            --sans:          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            --mono:          ui-monospace, Consolas, "Cascadia Mono", monospace;
+            --radius:        2px;
+        }
+
+        /* 细质墨调滚动条 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--surface-hi); border-radius: 1px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+        body {
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            background-image:
+                radial-gradient(circle at 18% 12%, rgba(201, 153, 90, 0.035), transparent 42%),
+                radial-gradient(circle at 82% 88%, rgba(111, 146, 181, 0.035), transparent 42%);
+            background-attachment: fixed;
+        }
+
+        .header {
+            border-bottom: 1px solid var(--line-strong);
+            padding: 22px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            background: rgba(33, 29, 22, 0.72);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .brand {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .mark {
+            font-family: var(--serif);
+            font-size: 24px;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            color: var(--text);
+        }
+        .mark b { color: var(--zhu); font-weight: 400; }
+        .submark {
+            font-family: var(--serif);
+            font-size: 11px;
+            color: var(--text2);
+            letter-spacing: 0.10em;
+        }
+        .status { display: flex; gap: 20px; align-items: baseline; }
+        .status-indicator { display: flex; align-items: center; gap: 8px; }
+        .status-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--red);
+            align-self: center;
+        }
+        .status-text { font-size: 12px; color: var(--text2); letter-spacing: 0.04em; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1px;
+            background: var(--line);
+            margin: 26px 40px;
+            border: 1px solid var(--line);
+        }
+        .card {
+            background: var(--bg);
+            padding: 22px 24px;
+            transition: background 0.2s;
+        }
+        .card:hover { background: var(--card-hover); }
+        .card-title {
+            font-size: 12px;
+            color: var(--text2);
+            letter-spacing: 0.10em;
+            margin-bottom: 12px;
+        }
+        .card-value {
+            font-family: var(--serif);
+            font-size: 32px;
+            font-variant-numeric: tabular-nums;
+            font-weight: 400;
+            line-height: 1.2;
+        }
+        .card-value.green { color: var(--green); }
+        .card-value.blue { color: var(--blue); }
+        .card-value.pink { color: var(--pink); }
+        .card-value.orange { color: var(--orange); }
+        .card-sub {
+            font-size: 12px;
+            color: var(--text2);
+            margin-top: 8px;
+        }
+        .full-width { grid-column: 1 / -1; }
+        .section-title {
+            font-family: var(--serif);
+            font-size: 16px;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            color: var(--text);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .section-title::before {
+            content: '';
+            width: 14px;
+            height: 1px;
+            background: var(--accent);
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            text-align: left;
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--line-strong);
+            color: var(--text2);
+            font-weight: 400;
+            font-size: 12px;
+            letter-spacing: 0.08em;
+        }
+        td {
+            padding: 11px 14px;
+            border-bottom: 1px solid rgba(240, 235, 224, 0.07);
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+        }
+        tr:hover td { background: rgba(240, 235, 224, 0.03); }
+        .badge {
+            padding: 2px 8px;
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: 0.04em;
+            border-radius: var(--radius);
+        }
+        .badge-best {
+            background: rgba(86, 154, 120, 0.12);
+            color: var(--red);
+            border: 1px solid rgba(86, 154, 120, 0.3);
+        }
+        .badge-active {
+            background: rgba(184, 137, 74, 0.12);
+            color: var(--accent);
+            border: 1px solid rgba(184, 137, 74, 0.3);
+        }
+        .badge-model {
+            padding: 2px 8px;
+            font-size: 12px;
+            background: rgba(122, 143, 166, 0.12);
+            color: var(--blue);
+            border-radius: var(--radius);
+        }
+        .pred-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 150px;
+        }
+        .prediction-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 13px 0;
+            border-bottom: 1px solid rgba(240, 235, 224, 0.07);
+        }
+        .prediction-row:last-child { border-bottom: none; }
+        .stock-code {
+            font-family: var(--serif);
+            font-size: 15px;
+            letter-spacing: 0.04em;
+        }
+        .risk-badge {
+            font-family: var(--sans);
+            font-size: 10px;
+            line-height: 1.5;
+            padding: 1px 6px;
+            color: var(--accent);
+            background: rgba(201, 153, 90, 0.10);
+            border: 1px solid rgba(201, 153, 90, 0.45);
+            border-radius: var(--radius);
+            letter-spacing: 0.06em;
+            cursor: help;
+        }
+        .signal-up { color: var(--green); font-weight: 600; }
+        .signal-down { color: var(--red); font-weight: 600; }
+        .progress-bar {
+            width: 120px;
+            height: 4px;
+            background: rgba(240, 235, 224, 0.08);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            transition: width 0.5s;
+        }
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1px;
+            background: var(--line);
+            border: 1px solid var(--line);
+        }
+        .metric-item {
+            text-align: center;
+            padding: 14px 10px;
+            background: var(--bg);
+        }
+        .metric-label {
+            font-size: 12px;
+            color: var(--text2);
+            letter-spacing: 0.06em;
+        }
+        .metric-value {
+            font-family: var(--serif);
+            font-size: 20px;
+            font-variant-numeric: tabular-nums;
+            margin-top: 6px;
+        }
+        .loader {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 1px solid rgba(240, 235, 224, 0.15);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .note-line {
+            font-size: 12px;
+            color: var(--text2);
+            line-height: 1.55;
+            margin: 2px 0 10px;
+        }
+        /* 告警一律琥珀，"查不了/从未成功"一律灰 —— 红绿只留给涨跌（AGENTS.md §5） */
+        .note-line.warn { color: var(--orange); }
+        .note-line.dead { color: var(--text2); opacity: .75; }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px;
+            color: var(--text2);
+            font-size: 13px;
+        }
+        .btn {
+            padding: 7px 16px;
+            border: 1px solid var(--line-strong);
+            border-radius: var(--radius);
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            transition: border-color 0.15s, color 0.15s, background 0.15s;
+            font-size: 12px;
+            letter-spacing: 0.04em;
+            font-family: var(--sans);
+        }
+        .btn:hover { border-color: var(--accent); color: var(--accent); background: var(--surface-hi); }
+
+        /* 审批按钮：琥珀=批准（正向动作但不占涨跌红绿）、灰=驳回 */
+        .btn-approve, .btn-reject {
+            padding: 5px 14px; border: 1px solid var(--line-strong);
+            background: var(--surface); cursor: pointer;
+            border-radius: var(--radius);
+            font-size: 12px; letter-spacing: 0.04em; transition: border-color .15s, color .15s;
+        }
+        .btn-approve { color: var(--orange); }
+        .btn-approve:hover { border-color: var(--orange); background: var(--surface-hi); }
+        .btn-reject { color: var(--text2); }
+        .btn-reject:hover { border-color: var(--text2); background: var(--surface-hi); }
+
+        /* 回测摘要面板排版 */
+        .bt-summary-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            font-size: 13px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--line);
+        }
+        .bt-summary-item {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+        .bt-label {
+            font-size: 11px;
+            color: var(--text2);
+            letter-spacing: 0.06em;
+        }
+        .bt-val {
+            font-family: var(--serif);
+            font-size: 17px;
+            font-variant-numeric: tabular-nums;
+            font-weight: 400;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div style="display:flex; align-items:center; gap:16px;">
+            <div class="brand-seal" style="flex-shrink:0;">
+                <svg viewBox="0 0 42 42" width="40" height="40" style="display:block; border-radius:4px;">
+                    <rect width="42" height="42" rx="4" fill="#211d16" stroke="rgba(201,153,90,0.45)" stroke-width="1"/>
+                    <text x="13" y="29" font-family='Georgia, "Songti SC", serif' font-size="26" fill="#f0ebe0" font-weight="bold">Q</text>
+                    <path d="M 12 33 Q 22 35, 33 19" fill="none" stroke="#c9995a" stroke-width="2.2" stroke-linecap="round"/>
+                    <circle cx="34" cy="18" r="2.2" fill="#d4544a"/>
+                </svg>
+            </div>
+            <div class="brand">
+                <div class="mark">QuantFlow <b>.ML</b></div>
+                <div class="submark">量化机器学习平台 · 信号与回测中枢</div>
+            </div>
+        </div>
+        <div class="status" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div class="status-indicator" id="marketRegimePill" onclick="scrollToPanel('marketRegimePanel')" style="cursor:pointer; padding:3px 10px; border-radius:4px; background:rgba(111,146,181,0.08); border:1px solid rgba(111,146,181,0.3); transition:all .2s;" title="点击定位宏观市场状态机">
+                <span class="status-dot" id="marketRegimeDot" style="background:var(--qing);"></span>
+                <span class="status-text" id="marketRegimeText" style="color:var(--text); font-weight:500;">市场: 识别中...</span>
+            </div>
+            <div class="status-indicator" id="pipelineSchedulerPill" onclick="scrollToPanel('pipelineSchedulerPanel')" style="cursor:pointer; padding:3px 10px; border-radius:4px; background:rgba(86,154,120,0.08); border:1px solid rgba(86,154,120,0.3); transition:all .2s;" title="点击查看流水线自动调度">
+                <span class="status-dot" id="schedulerDot" style="background:var(--qing);"></span>
+                <span class="status-text" id="schedulerText" style="color:var(--text); font-weight:500;">调度: 空闲 (15:30)</span>
+            </div>
+            <div class="status-indicator" id="momlBridgePill" onclick="launchMoml()" style="cursor:pointer; padding:3px 10px; border-radius:4px; background:rgba(201,153,90,0.08); border:1px solid rgba(201,153,90,0.3); transition:all .2s;" title="点击呼出或唤醒 墨.ML 独立中枢 (8800)">
+                <span class="status-dot" id="momlBridgeDot" style="background:#888;"></span>
+                <span class="status-text" id="momlBridgeText" style="color:var(--text); font-weight:500;">墨.ML 连桥检测中</span>
+            </div>
+            <a href="/research/showcase" target="_blank" class="status-indicator" style="text-decoration:none; padding:3px 10px; border-radius:4px; background:rgba(201,153,90,0.08); border:1px solid rgba(201,153,90,0.3); transition:all .2s;" title="在新标签页打开科研级 XAI & SHAP 20图全景实证大盘">
+                <span style="font-size:12px;">🔬</span>
+                <span class="status-text" style="color:var(--text); font-weight:500;">科研 XAI 全景大盘</span>
+            </a>
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span class="status-text" id="lastUpdate">加载中...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 集群全子系统生态互动雷达 -->
+    <div class="grid">
+        <div class="card full-width" style="padding: 16px 24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size:18px;">🌐</span>
+                    <span style="font-size:14px; font-weight:600; letter-spacing:0.05em; color:var(--text);">集群全子系统生态互动雷达</span>
+                    <span id="radarHealthBadge" style="font-size:11px; padding:2px 8px; border-radius:10px; background:rgba(86,154,120,0.15); color:var(--qing); border:1px solid rgba(86,154,120,0.3);">巡检中...</span>
+                </div>
+                <div style="display:flex; gap:10px; align-items:center;">
+                    <button class="btn" style="padding:4px 10px; font-size:11px;" onclick="loadEcosystemRadar()">🔄 刷新全雷达</button>
+                    <button class="btn" style="padding:4px 10px; font-size:11px; border-color:var(--dai); color:var(--dai);" onclick="toggleCopilot()">💬 跨应用智能投研问答</button>
+                </div>
+            </div>
+
+            <!-- 8 大子系统微服务网格 -->
+            <div id="radarGrid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:10px;">
+                <div class="empty-state" style="padding:10px;">正在并发巡检 8 大生态子系统微服务...</div>
+            </div>
+
+            <!-- 跨应用智能问答抽屉 (Copilot Drawer) -->
+            <div id="copilotBox" style="display:none; margin-top:14px; padding:14px; background:var(--surface); border:1px solid var(--line); border-radius:4px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <div style="font-size:13px; font-weight:600; color:var(--lan);">🧠 跨应用金融投研问答 (RAG 5679 + 本地知识库融合)</div>
+                    <span style="cursor:pointer; color:var(--text2); font-size:14px;" onclick="toggleCopilot()">✕</span>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <input id="copilotInput" type="text" placeholder="输入股票代码或金融概念，如：贵州茅台 600519 盈利能力与估值分析 / 什么是 DCF..." style="flex:1; background:var(--bg); border:1px solid var(--line); color:var(--text); padding:8px 12px; font-size:13px; border-radius:2px; outline:none;" onkeydown="if(event.key==='Enter') askCopilot();">
+                    <button class="btn" style="border-color:var(--lan); color:var(--lan);" onclick="askCopilot()">提问</button>
+                </div>
+                <div id="copilotAnswer" style="margin-top:10px; font-size:13px; line-height:1.6; color:var(--text); display:none; padding:10px; background:var(--bg); border:1px solid var(--border); border-radius:2px; white-space:pre-wrap;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 核心指标 -->
+    <div class="grid">
+        <div class="card">
+            <div class="card-title">当前最优模型</div>
+            <div class="card-value pink" id="bestModel">--</div>
+            <div class="card-sub" id="bestVersion">版本加载中...</div>
+        </div>
+        <div class="card">
+            <div class="card-title">测试集 AUC</div>
+            <div class="card-value green" id="bestAuc">--</div>
+            <div class="card-sub">越高越好, >0.5 有预测能力</div>
+        </div>
+        <div class="card">
+            <div class="card-title">方向准确率</div>
+            <div class="card-value blue" id="bestAcc">--</div>
+            <div class="card-sub">预测涨跌方向的准确度</div>
+        </div>
+        <div class="card">
+            <div class="card-title">特征数量</div>
+            <div class="card-value orange" id="featureCount">--</div>
+            <div class="card-sub">6大类: 趋势/动量/波动/量价/K线/时间</div>
+        </div>
+    </div>
+    <div class="note-line" id="identityNote">正在查当前线上模型…</div>
+
+    <!-- 最新预测 -->
+    <div class="grid">
+        <div class="card full-width">
+            <div class="section-title">最新预测信号</div>
+            <div class="note-line" id="signalNote">正在查这批信号是哪天、哪一版模型产的…</div>
+            <div class="note-line" id="riskNote"></div>
+            <div id="predictions">
+                <div class="empty-state">
+                    
+                    <div>运行流水线后显示预测结果</div>
+                </div>
+            </div>
+            <div class="note-line" id="riskLegend" hidden>琥珀标记 WVF / MACD 为当日风险提示，不是买卖建议。</div>
+        </div>
+    </div>
+
+    <!-- 当日风险名单：独立于概率前 10，避免旗标被截断挡住 -->
+    <div class="grid">
+        <div class="card full-width">
+            <div class="section-title">当日风险名单</div>
+            <div class="note-line" id="riskListNote">正在查当日风险名单…</div>
+            <div id="riskList">
+                <div class="empty-state"><div>运行流水线后显示当日风险名单</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 待审批模型（审批闸门：流水线新版本停在这里，批准后才上线） -->
+    <div class="grid">
+        <div class="card full-width">
+            <div class="section-title">待审批模型 <span style="font-size:12px;color:var(--text2)">批准即上线 · 驳回后不可激活</span></div>
+            <div class="note-line" id="pendingNote">正在查待审批清单…</div>
+            <div id="pendingList">
+                <div class="empty-state"><div>无待审批版本</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 墨.ML 智能信号联动与跨系统操作 -->
+    <div class="grid">
+        <div class="card full-width">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+                <div class="section-title">墨.ML 跨系统多因子信号总线 <span id="momlBadge" style="font-size:12px;color:var(--orange)">[连桥就绪 8800]</span></div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn" onclick="runMomlBacktest()">📊 组合回测 (60日)</button>
+                    <button class="btn" style="border-color:var(--accent); color:var(--accent);" onclick="pushMomlPaper()">💼 一键推送到 墨.ML 模拟盘 (QuantOS)</button>
+                    <button class="btn" style="border-color:var(--line);" onclick="launchMoml()">🚀 唤醒 墨.ML 客户端</button>
+                </div>
+            </div>
+            <div class="note-line" id="momlSignalNote">正在读取 墨.ML 生产层多因子预测与优选标的池...</div>
+            <div id="momlSignalsContainer">
+                <div class="empty-state">加载中...</div>
+            </div>
+            
+            <!-- 回测报告卡片 -->
+            <div id="momlBacktestResult" style="display:none; margin-top:14px; padding:12px; background:rgba(201,153,90,0.1); border:1px solid rgba(201,153,90,0.25); border-radius:4px;">
+                <div style="font-weight:600; color:var(--accent); font-size:13px; margin-bottom:6px;">QuantFlow 组合回测评估报告 · 60日样本</div>
+                <div style="display:flex; gap:24px; font-size:13px; flex-wrap:wrap;">
+                    <div>累计收益: <span id="bt-cum" style="color:var(--green); font-weight:700;">--</span></div>
+                    <div>年化收益: <span id="bt-ann" style="color:var(--green); font-weight:700;">--</span></div>
+                    <div>夏普比率: <span id="bt-sharpe" style="color:var(--orange); font-weight:700;">--</span></div>
+                    <div>最大回撤: <span id="bt-dd" style="color:var(--red); font-weight:700;">--</span></div>
+                    <div>胜率: <span id="bt-win" style="color:var(--accent); font-weight:700;">--</span></div>
+                </div>
+                <div id="momlBacktestChart" style="margin-top:10px;"></div>
+            </div>
+
+            <!-- 墨.ML 模拟盘资产与持仓看板 -->
+            <div id="momlPaperBox" style="margin-top:14px; padding:12px; background:var(--surface); border:1px solid var(--line); border-radius:4px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+                    <div style="font-size:13px; font-weight:600; color:var(--text);">墨.ML QuantOS 模拟盘资产全景 (8800)</div>
+                    <div style="font-size:12px; color:var(--text2); display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                        <span>可用现金: <b id="paper-cash" style="color:var(--accent);">--</b> · 持仓: <b id="paper-pos-count" style="color:var(--blue);">--</b> 只</span>
+                        <button class="btn" style="padding:2px 8px; font-size:11px; border-color:var(--qing); color:var(--qing);" onclick="cycleMomlPaper()">⚡ 盯市结算 (Cycle)</button>
+                        <button class="btn" style="padding:2px 8px; font-size:11px; border-color:var(--line); color:var(--text2);" onclick="resetMomlPaper()">重置账户</button>
+                        <a href="javascript:void(0)" onclick="loadMomlPaper()" style="color:var(--accent); text-decoration:none;">[刷新]</a>
+                    </div>
+                </div>
+                <div id="momlPaperDetail" style="font-size:12px; color:var(--text2);">正在读取模拟盘台账...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- 进阶量化功能三大支柱 (SRE 熔断闸门 / Löwdin 因子正交化 / 交互式回测) -->
+    <!-- ========================================================================= -->
+
+    <!-- 1. SRE 全天候智能熔断风控闸门 -->
+    <div class="grid" id="circuitBreakerPanel">
+        <div class="card full-width">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:baseline; gap:12px;">
+                    <span class="section-title" style="margin-bottom:0;">SRE 全天候智能熔断风控闸门</span>
+                    <span id="cb-state-badge" style="font-size:12px; padding:2px 8px; border-radius:2px; font-weight:600; background:rgba(86,154,120,0.15); color:var(--qing); border:1px solid rgba(86,154,120,0.3);">NORMAL · 正常交易</span>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn" style="border-color:var(--zhe); color:var(--zhe);" onclick="triggerCbStressTest(0.025, 0.01)">⚡ 注入 2.5% 回撤预警测试</button>
+                    <button class="btn" style="border-color:var(--zhu); color:var(--zhu);" onclick="triggerCbStressTest(0.045, 0.02)">🚨 注入 4.5% 硬熔断锁定</button>
+                    <button class="btn" style="border-color:var(--qing); color:var(--qing);" onclick="resetCircuitBreaker()">🛡️ 人工审核解除熔断</button>
+                    <button class="btn" onclick="loadCircuitBreakerStatus()">🔄 刷新风控</button>
+                </div>
+            </div>
+
+            <!-- 风控核心参数与实时仪表 -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px; margin-bottom:14px;">
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2); letter-spacing:0.06em;">仓位准入安全系数</div>
+                    <div id="cb-multiplier" style="font-family:var(--serif); font-size:26px; font-weight:700; color:var(--qing); margin-top:4px;">100%</div>
+                    <div id="cb-mult-sub" style="font-size:11px; color:var(--text2); margin-top:2px;">允许全额风控仓位敞口</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2); letter-spacing:0.06em;">预警阈值 (Warning)</div>
+                    <div id="cb-warn-th" style="font-family:var(--mono); font-size:18px; font-weight:600; color:var(--zhe); margin-top:8px;">回撤 2.0% · 漂移 3.0%</div>
+                    <div style="font-size:11px; color:var(--text2); margin-top:2px;">触发后仓位上限降至 70%</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2); letter-spacing:0.06em;">硬熔断闭锁阈值 (Halted)</div>
+                    <div id="cb-halt-th" style="font-family:var(--mono); font-size:18px; font-weight:600; color:var(--zhu); margin-top:8px;">回撤 4.0% · 漂移 5.0%</div>
+                    <div style="font-size:11px; color:var(--text2); margin-top:2px;">触发后锁定 0% 仓位禁止开仓</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2); letter-spacing:0.06em;">滞后回滞恢复安全期 (Hysteresis)</div>
+                    <div id="cb-rec-th" style="font-family:var(--mono); font-size:18px; font-weight:600; color:var(--dai); margin-top:8px;">回撤 ≤1.0% · 连续 2 期</div>
+                    <div style="font-size:11px; color:var(--text2); margin-top:2px;">杜绝临界阈值高频颠簸</div>
+                </div>
+            </div>
+
+            <!-- 熔断状态日志与告警信息条 -->
+            <div id="cb-alert-box" style="display:none; padding:10px 14px; background:rgba(212,84,74,0.12); border:1px solid rgba(212,84,74,0.3); border-radius:2px; font-size:12px; color:var(--zhu); margin-bottom:12px;"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--text2); border-top:1px solid var(--line); padding-top:10px;">
+                <span>风控审计流水: 最近状态变更历史 <span id="cb-history-count">0</span> 条</span>
+                <span id="cb-last-audit" style="font-family:var(--mono);">审计就绪</span>
+            </div>
+            <div id="cb-history-list" style="margin-top:8px; font-size:11px; font-family:var(--mono); color:var(--text2); display:flex; flex-direction:column; gap:4px; max-height:100px; overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <!-- 2. 多因子共线性诊断与 Löwdin 对称正交化热力图 -->
+    <div class="grid" id="factorOrthogonalPanel">
+        <div class="card full-width">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:baseline; gap:12px;">
+                    <span class="section-title" style="margin-bottom:0;">多因子共线性诊断与 Löwdin 对称正交化</span>
+                    <span style="font-size:12px; color:var(--text2);">最小扰动消除特征多重共线性 · 顺序无偏</span>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <div style="display:flex; background:var(--surface); border:1px solid var(--line); border-radius:2px; padding:2px;">
+                        <button class="btn orth-tab active" id="tab-core_momentum" style="border:none; padding:4px 10px; font-size:11px; background:var(--surface-hi);" onclick="switchOrthGroup('core_momentum')">核心动量 (8)</button>
+                        <button class="btn orth-tab" id="tab-trend_volatility" style="border:none; padding:4px 10px; font-size:11px; background:transparent;" onclick="switchOrthGroup('trend_volatility')">趋势与波动 (8)</button>
+                        <button class="btn orth-tab" id="tab-full_spectrum" style="border:none; padding:4px 10px; font-size:11px; background:transparent;" onclick="switchOrthGroup('full_spectrum')">全频谱因子 (12)</button>
+                    </div>
+                    <button class="btn" onclick="loadOrthogonalMatrix()">🔄 重新计算</button>
+                </div>
+            </div>
+
+            <!-- 数学保障与条件数指标卡 -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; margin-bottom:14px;">
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2);">原始矩阵条件数 κ(C_raw)</div>
+                    <div id="orth-raw-cond" style="font-family:var(--serif); font-size:24px; font-weight:700; color:var(--zhe); margin-top:4px;">--</div>
+                    <div style="font-size:11px; color:var(--text2); margin-top:2px;">多重共线性病态度（>30即存在高危多重共线）</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2);">Löwdin 正交后条件数 κ(C_orth)</div>
+                    <div id="orth-new-cond" style="font-family:var(--serif); font-size:24px; font-weight:700; color:var(--qing); margin-top:4px;">1.0000</div>
+                    <div style="font-size:11px; color:var(--text2); margin-top:2px;">数学严格正交（精确等于 1.0，特征零冗余）</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2);">条件数优化倍率 / 降噪比</div>
+                    <div id="orth-ratio" style="font-family:var(--serif); font-size:24px; font-weight:700; color:var(--lan); margin-top:4px;">--</div>
+                    <div style="font-size:11px; color:var(--text2); margin-top:2px;">病态条件数下降倍数</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2);">原因子几何信息保真度</div>
+                    <div id="orth-sim-score" style="font-family:var(--serif); font-size:24px; font-weight:700; color:var(--text); margin-top:4px;">--%</div>
+                    <div style="font-size:11px; color:var(--text2); margin-top:2px;">||Z - X||_F 弗罗贝尼乌斯距离极小化保真度</div>
+                </div>
+            </div>
+
+            <!-- 双热力图对照渲染区域 -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:16px;">
+                <div style="background:var(--surface); border:1px solid var(--line); padding:14px; border-radius:2px;">
+                    <div style="font-size:12px; font-weight:600; color:var(--zhe); margin-bottom:8px; display:flex; justify-content:space-between;">
+                        <span>🔥 原始特征共线性热力图 (Raw Matrix)</span>
+                        <span id="raw-max-corr-label" style="font-size:11px; color:var(--text2);">最大相关: --</span>
+                    </div>
+                    <div id="rawHeatmapContainer" style="overflow-x:auto;">加载中...</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:14px; border-radius:2px;">
+                    <div style="font-size:12px; font-weight:600; color:var(--qing); margin-bottom:8px; display:flex; justify-content:space-between;">
+                        <span>❄️ Löwdin 对称正交化矩阵 (Orthogonal Matrix)</span>
+                        <span id="orth-max-corr-label" style="font-size:11px; color:var(--text2);">非对角绝对值: 0.00</span>
+                    </div>
+                    <div id="orthHeatmapContainer" style="overflow-x:auto;">加载中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 实时交互式策略回测仿真工作台 -->
+    <div class="grid" id="customBacktestPanel">
+        <div class="card full-width">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:baseline; gap:12px;">
+                    <span class="section-title" style="margin-bottom:0;">实时交互式策略回测仿真工作台</span>
+                    <span style="font-size:12px; color:var(--text2);">单标的/多周期高频动态仿真 · 严密滑点与止损止盈</span>
+                </div>
+                <button class="btn" style="border-color:var(--zhu); color:var(--zhu); font-weight:600;" onclick="executeCustomBacktest()">▶ 立即执行回测仿真</button>
+            </div>
+
+            <!-- 参数交互控制面板 -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:12px; background:var(--surface); border:1px solid var(--line); padding:14px; border-radius:2px; margin-bottom:14px;">
+                <div>
+                    <label style="font-size:11px; color:var(--text2); display:block; margin-bottom:4px;">标的代码</label>
+                    <input id="bt-code-input" type="text" value="600519" placeholder="如 600519 / 000001" style="width:100%; background:var(--bg); border:1px solid var(--line); color:var(--text); padding:6px 10px; font-family:var(--mono); font-size:13px; border-radius:2px; outline:none;">
+                </div>
+                <div>
+                    <label style="font-size:11px; color:var(--text2); display:block; margin-bottom:4px;">交易策略</label>
+                    <select id="bt-strat-select" style="width:100%; background:var(--bg); border:1px solid var(--line); color:var(--text); padding:6px 10px; font-size:12px; border-radius:2px; outline:none;">
+                        <option value="ma_cross">MA5 / MA20 均线双金叉</option>
+                        <option value="rsi">RSI 14 超卖超买反转</option>
+                        <option value="macd">MACD 柱动量反转</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-size:11px; color:var(--text2); display:block; margin-bottom:4px;">回测周期: <span id="bt-days-val" style="color:var(--text); font-weight:600;">120</span> 天</label>
+                    <input id="bt-days-slider" type="range" min="30" max="250" step="10" value="120" style="width:100%; accent-color:var(--zhe);" oninput="document.getElementById('bt-days-val').innerText = this.value">
+                </div>
+                <div>
+                    <label style="font-size:11px; color:var(--text2); display:block; margin-bottom:4px;">止损阈值: <span id="bt-sl-val" style="color:var(--qing); font-weight:600;">-5.0%</span></label>
+                    <input id="bt-sl-slider" type="range" min="-15" max="-2" step="0.5" value="-5" style="width:100%; accent-color:var(--qing);" oninput="document.getElementById('bt-sl-val').innerText = this.value + '%'">
+                </div>
+                <div>
+                    <label style="font-size:11px; color:var(--text2); display:block; margin-bottom:4px;">止盈阈值: <span id="bt-tp-val" style="color:var(--zhu); font-weight:600;">+10.0%</span></label>
+                    <input id="bt-tp-slider" type="range" min="3" max="30" step="1" value="10" style="width:100%; accent-color:var(--zhu);" oninput="document.getElementById('bt-tp-val').innerText = '+' + this.value + '%'">
+                </div>
+                <div>
+                    <label style="font-size:11px; color:var(--text2); display:block; margin-bottom:4px;">初始本金</label>
+                    <input id="bt-cap-input" type="number" value="1000000" step="100000" style="width:100%; background:var(--bg); border:1px solid var(--line); color:var(--text); padding:6px 10px; font-family:var(--mono); font-size:13px; border-radius:2px; outline:none;">
+                </div>
+            </div>
+
+            <!-- 回测指标概览卡片 -->
+            <div id="bt-metrics-bar" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:10px; margin-bottom:14px;">
+                <div style="background:var(--surface); border:1px solid var(--line); padding:10px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2)">累计收益率</div>
+                    <div id="cbt-cum" style="font-family:var(--serif); font-size:22px; font-weight:700; color:var(--green); margin-top:2px;">--</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:10px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2)">年化收益率</div>
+                    <div id="cbt-ann" style="font-family:var(--serif); font-size:22px; font-weight:700; color:var(--green); margin-top:2px;">--</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:10px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2)">Alpha 超额</div>
+                    <div id="cbt-alpha" style="font-family:var(--serif); font-size:22px; font-weight:700; color:var(--lan); margin-top:2px;">--</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:10px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2)">最大回撤</div>
+                    <div id="cbt-mdd" style="font-family:var(--serif); font-size:22px; font-weight:700; color:var(--red); margin-top:2px;">--</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:10px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2)">夏普比率</div>
+                    <div id="cbt-sharpe" style="font-family:var(--serif); font-size:22px; font-weight:700; color:var(--orange); margin-top:2px;">--</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:10px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2)">交易胜率</div>
+                    <div id="cbt-winrate" style="font-family:var(--serif); font-size:22px; font-weight:700; color:var(--text); margin-top:2px;">--</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:10px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2)">盈亏比</div>
+                    <div id="cbt-plr" style="font-family:var(--serif); font-size:22px; font-weight:700; color:var(--text); margin-top:2px;">--</div>
+                </div>
+            </div>
+
+            <!-- 净值曲线图与交易明细分栏 -->
+            <div style="display:grid; grid-template-columns:1.6fr 1fr; gap:16px;">
+                <div style="background:var(--surface); border:1px solid var(--line); padding:14px; border-radius:2px;">
+                    <div style="font-size:12px; font-weight:600; color:var(--text); margin-bottom:8px; display:flex; justify-content:space-between;">
+                        <span>📈 动态净值走势 (Portfolio Equity vs Buy & Hold)</span>
+                        <span id="cbt-final-val" style="font-size:11px; color:var(--text2); font-family:var(--mono);">--</span>
+                    </div>
+                    <div id="customBtChart" style="height:220px; display:flex; align-items:center; justify-content:center; background:var(--bg); border:1px solid var(--line); border-radius:2px;">
+                        <span style="font-size:12px; color:var(--text2);">点击上方“▶ 立即执行回测仿真”渲染净值图</span>
+                    </div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:14px; border-radius:2px; display:flex; flex-direction:column;">
+                    <div style="font-size:12px; font-weight:600; color:var(--text); margin-bottom:8px; display:flex; justify-content:space-between;">
+                        <span>📋 交易执行明细日志</span>
+                        <span id="cbt-trades-count" style="font-size:11px; color:var(--text2);">0 笔交易</span>
+                    </div>
+                    <div id="customBtTrades" style="flex:1; max-height:220px; overflow-y:auto; font-size:11px; font-family:var(--mono);">
+                        <div style="color:var(--text2); text-align:center; padding:30px 0;">暂无交易记录</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. 宏观市场状态机与自适应风控卡片 (Market Regime) -->
+    <div class="grid" id="marketRegimePanel">
+        <div class="card full-width">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:baseline; gap:12px;">
+                    <span class="section-title" style="margin-bottom:0;">宏观市场状态机与自适应风控</span>
+                    <span id="mr-regime-badge" style="font-size:12px; padding:2px 8px; border-radius:2px; font-weight:600; background:rgba(86,154,120,0.15); color:var(--qing); border:1px solid rgba(86,154,120,0.3);">识别中...</span>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <button class="btn" onclick="loadMarketRegime()">🔄 刷新市场状态</button>
+                </div>
+            </div>
+
+            <!-- 市场状态核心量化参数仪表 -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:14px;">
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2); letter-spacing:0.06em;">推荐仓位乘数</div>
+                    <div id="mr-multiplier" style="font-family:var(--serif); font-size:26px; font-weight:700; color:var(--qing); margin-top:4px;">--</div>
+                    <div id="mr-multiplier-desc" style="font-size:11px; color:var(--text2); margin-top:2px;">根据宏观状态动态调整敞口</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2); letter-spacing:0.06em;">实际年化波动率 (20日)</div>
+                    <div id="mr-vol" style="font-family:var(--mono); font-size:18px; font-weight:600; color:var(--text); margin-top:8px;">--</div>
+                    <div id="mr-vol-percentile" style="font-size:11px; color:var(--text2); margin-top:2px;">历史波动率分位数: --</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2); letter-spacing:0.06em;">均线偏离度 (MA20/MA60)</div>
+                    <div id="mr-ma-spread" style="font-family:var(--mono); font-size:18px; font-weight:600; color:var(--text); margin-top:8px;">--</div>
+                    <div id="mr-ma-desc" style="font-size:11px; color:var(--text2); margin-top:2px;">长短期均线排列方向</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2); letter-spacing:0.06em;">SRE 熔断闸门联动</div>
+                    <div id="mr-sre-tighten" style="font-family:var(--mono); font-size:18px; font-weight:600; color:var(--qing); margin-top:8px;">基准 4.0% 熔断</div>
+                    <div style="font-size:11px; color:var(--text2); margin-top:2px;">恐慌高波市自动收紧至 2.5%</div>
+                </div>
+            </div>
+
+            <!-- 市场状态解析与建议策略 -->
+            <div style="display:grid; grid-template-columns:1.6fr 1fr; gap:16px;">
+                <div style="background:var(--surface); border:1px solid var(--line); padding:14px; border-radius:2px;">
+                    <div style="font-size:12px; font-weight:600; color:var(--text); margin-bottom:8px; display:flex; justify-content:space-between;">
+                        <span>📊 宽基代理合成净值 (近20日)</span>
+                        <span id="mr-index-level" style="font-size:11px; color:var(--text2); font-family:var(--mono);">--</span>
+                    </div>
+                    <div id="mrChart" style="height:120px; display:flex; align-items:center; justify-content:center; background:var(--bg); border:1px solid var(--line); border-radius:2px;">
+                        <span style="font-size:12px; color:var(--text2);">加载微型净值曲线...</span>
+                    </div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:14px; border-radius:2px; display:flex; flex-direction:column;">
+                    <div style="font-size:12px; font-weight:600; color:var(--text); margin-bottom:8px;">🎯 当前宏观策略建议</div>
+                    <div id="mrSummary" style="font-size:12px; color:var(--text2); line-height:1.6; margin-bottom:10px;">--</div>
+                    <div id="mrStrategies" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. 机构级投资组合优化器 (Portfolio Optimizer) -->
+    <div class="grid" id="portfolioOptimizerPanel">
+        <div class="card full-width">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:baseline; gap:12px;">
+                    <span class="section-title" style="margin-bottom:0;">机构级投资组合优化器</span>
+                    <span style="font-size:12px; color:var(--text2);">风险平价 (ERC) · Markowitz 最大夏普 · Black-Litterman 贝叶斯融合</span>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <button class="btn" onclick="fillTopSignalsToOptimizer()">📋 载入当前优选标的</button>
+                    <button class="btn" style="border-color:var(--qing); color:var(--qing);" onclick="runPortfolioOptimizer()">⚡ 立即求解最优权重</button>
+                    <button class="btn" style="border-color:var(--cang); color:var(--cang);" onclick="pushOptimizedToMomlPaper()">🚀 按优化权重推至模拟盘</button>
+                </div>
+            </div>
+
+            <!-- 控制表单：标的输入与优化模型单选 -->
+            <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px; margin-bottom:14px; display:flex; flex-wrap:wrap; gap:16px; align-items:center;">
+                <div style="display:flex; align-items:center; gap:8px; flex:1; min-width:280px;">
+                    <span style="font-size:12px; color:var(--text2); white-space:nowrap;">组合标的池:</span>
+                    <input type="text" id="opt-codes-input" value="600519, 601318, 000858, 600036" style="flex:1; background:var(--bg); border:1px solid var(--line); color:var(--text); padding:4px 8px; font-size:12px; font-family:var(--mono);" placeholder="输入代码逗号分隔">
+                </div>
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <span style="font-size:12px; color:var(--text2);">优化算法:</span>
+                    <label style="font-size:12px; cursor:pointer;"><input type="radio" name="optMethod" value="risk_parity" checked> 风险平价 (ERC)</label>
+                    <label style="font-size:12px; cursor:pointer;"><input type="radio" name="optMethod" value="max_sharpe"> 最大夏普比率</label>
+                    <label style="font-size:12px; cursor:pointer;"><input type="radio" name="optMethod" value="black_litterman"> Black-Litterman 融合</label>
+                    <label style="font-size:12px; cursor:pointer;"><input type="radio" name="optMethod" value="equal_weight"> 等权对照 (1/N)</label>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="font-size:12px; color:var(--text2);">回溯:</span>
+                    <select id="opt-days-select" style="background:var(--bg); border:1px solid var(--line); color:var(--text); padding:3px 6px; font-size:12px;">
+                        <option value="60">60 日</option>
+                        <option value="120" selected>120 日</option>
+                        <option value="250">250 日 (1年)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 组合优化统计量 -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:14px;">
+                <div style="background:var(--surface); border:1px solid var(--line); padding:10px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2);">预期年化收益率</div>
+                    <div id="opt-exp-ret" style="font-family:var(--serif); font-size:22px; font-weight:700; color:var(--text); margin-top:2px;">--</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:10px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2);">组合年化波动率</div>
+                    <div id="opt-exp-vol" style="font-family:var(--serif); font-size:22px; font-weight:700; color:var(--zhe); margin-top:2px;">--</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:10px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2);">预期夏普比率</div>
+                    <div id="opt-sharpe" style="font-family:var(--serif); font-size:22px; font-weight:700; color:var(--qing); margin-top:2px;">--</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:10px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2);">分散化红利 (Ratio)</div>
+                    <div id="opt-div-ratio" style="font-family:var(--serif); font-size:22px; font-weight:700; color:var(--cang); margin-top:2px;">--</div>
+                </div>
+            </div>
+
+            <!-- 权重条形图与相关系数矩阵 -->
+            <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:16px;">
+                <div style="background:var(--surface); border:1px solid var(--line); padding:14px; border-radius:2px;">
+                    <div style="font-size:12px; font-weight:600; color:var(--text); margin-bottom:10px;">📊 最优资产配置权重 (含边际风险贡献)</div>
+                    <div id="optAllocationsBox" style="display:flex; flex-direction:column; gap:8px;">
+                        <div style="color:var(--text2); font-size:12px; text-align:center; padding:30px 0;">点击“⚡ 立即求解最优权重”渲染配置方案</div>
+                    </div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:14px; border-radius:2px; display:flex; flex-direction:column;">
+                    <div style="font-size:12px; font-weight:600; color:var(--text); margin-bottom:10px;">🔗 资产相关系数矩阵</div>
+                    <div id="optCorrMatrixBox" style="flex:1; overflow-x:auto; font-size:11px; font-family:var(--mono);">
+                        <div style="color:var(--text2); text-align:center; padding:30px 0;">求解后呈现资产相关性</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. 流水线自动化调度台与看门狗 (Pipeline Scheduler & Watchdog) -->
+    <div class="grid" id="pipelineSchedulerPanel">
+        <div class="card full-width">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                <div style="display:flex; align-items:baseline; gap:12px;">
+                    <span class="section-title" style="margin-bottom:0;">流水线自动化调度台与看门狗</span>
+                    <span id="sched-status-badge" style="font-size:12px; padding:2px 8px; border-radius:2px; font-weight:600; background:rgba(86,154,120,0.15); color:var(--qing); border:1px solid rgba(86,154,120,0.3);">IDLE · 空闲就绪</span>
+                </div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <button class="btn" style="border-color:var(--qing); color:var(--qing);" onclick="triggerPipelineSchedulerManual()">▶ 立即触发全流程执行 (非阻塞)</button>
+                    <button class="btn" onclick="loadPipelineScheduler()">🔄 刷新调度状态</button>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px;">
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2); letter-spacing:0.06em;">每日自动执行计划</div>
+                    <div style="font-family:var(--mono); font-size:18px; font-weight:600; color:var(--text); margin-top:6px;">交易日 15:30 (收盘后)</div>
+                    <div style="font-size:11px; color:var(--text2); margin-top:2px;">单实例互斥锁保护，免疫并发竞争</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2); letter-spacing:0.06em;">上次执行时间</div>
+                    <div id="sched-last-run" style="font-family:var(--mono); font-size:16px; font-weight:600; color:var(--text); margin-top:6px;">从未执行或就绪中</div>
+                    <div id="sched-last-status" style="font-size:11px; color:var(--text2); margin-top:2px;">执行状态: 正常</div>
+                </div>
+                <div style="background:var(--surface); border:1px solid var(--line); padding:12px; border-radius:2px;">
+                    <div style="font-size:11px; color:var(--text2); letter-spacing:0.06em;">后台轮询看门狗线程</div>
+                    <div id="sched-thread-status" style="font-family:var(--mono); font-size:16px; font-weight:600; color:var(--qing); margin-top:6px;">ACTIVE · 守护中</div>
+                    <div style="font-size:11px; color:var(--text2); margin-top:2px;">心跳探测与结果自动回调</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模型对比 -->
+    <div class="grid">
+        <div class="card full-width">
+            <div class="section-title">模型对比 (测试集)</div>
+            <table id="modelTable">
+                <thead>
+                    <tr>
+                        <th>模型</th>
+                        <th>准确率</th>
+                        <th>精确率</th>
+                        <th>召回率</th>
+                        <th>F1</th>
+                        <th>AUC</th>
+                        <th>状态</th>
+                    </tr>
+                </thead>
+                <tbody id="modelBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 特征重要性 -->
+    <div class="grid">
+        <div class="card full-width">
+            <div class="section-title">特征重要性 Top 10</div>
+            <div id="featureImportance"></div>
+        </div>
+    </div>
+
+    <!-- 回测结果 -->
+    <div class="grid">
+        <div class="card full-width">
+            <div class="section-title">回测结果 (含手续费/滑点/止损止盈)</div>
+            <div id="backtestSection">
+                <div class="empty-state"><div>运行流水线后显示回测结果</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 交叉熵评估 -->
+    <div class="grid">
+        <div class="card full-width">
+            <div class="section-title">交叉熵评估 (Cross-Entropy Loss)</div>
+            <div id="crossEntropySection">
+                <div class="empty-state"><div>运行流水线后显示交叉熵评估</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模型版本历史 -->
+    <div class="grid">
+        <div class="card full-width">
+            <div class="section-title">训练历史</div>
+            <div class="note-line" id="historyNote">正在查训练历史…</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>版本</th>
+                        <th>模型</th>
+                        <th>训练样本</th>
+                        <th>测试样本</th>
+                        <th>AUC</th>
+                        <th>状态</th>
+                        <th>训练时间</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // ---- 共用件：出处、三态、旧值保留 ----
+        const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g,
+            c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const lastOk = {};                 // 每个数据源"上一次成功拿到值"的时刻
+        function note(id, text, cls) {
+            const el = document.getElementById(id);
+            el.textContent = text;
+            el.className = 'note-line' + (cls ? ' ' + cls : '');
+        }
+        function hhmm(d) {
+            const p = n => String(n).padStart(2, '0');
+            return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+        }
+        // 后端已经把"没有 / 查不了 / 数据源坏了"分成不同句子写了，这里只照抄 + 加前缀
+        function readErr(d) {
+            const m = (d && d.error) ? d.error : '';
+            if (d && d.reason === 'db_unavailable') return '查不了（数据库不可用）：' + m;
+            if (d && d.reason === 'source_unavailable') return '数据源读不动：' + m;
+            return m || '接口没给原因';
+        }
+        function kept(oldAt, label) {
+            return oldAt ? '（下面还是 ' + hhmm(oldAt) + ' 拿到的旧值）' : '（从未成功拿到过值）';
+        }
+
+        async function loadActive() {
+            let d = null, status = 0, thrown = '';
+            try {
+                const res = await fetch("/api/active");
+                status = res.status;
+                d = await res.json().catch(() => ({}));
+                if (res.ok && d.state === 'active') {
+                    document.getElementById("bestModel").textContent = d.model_name || "--";
+                    document.getElementById("bestVersion").textContent = d.version || "";
+                    document.getElementById("bestAuc").textContent =
+                        d.auc ? (parseFloat(d.auc) * 100).toFixed(1) + "%" : "--";
+                    document.getElementById("bestAcc").textContent =
+                        d.accuracy ? (parseFloat(d.accuracy) * 100).toFixed(1) + "%" : "--";
+                    document.getElementById("featureCount").textContent = d.feature_count || "--";
+                    lastOk.active = new Date();
+                    const bits = ['线上模型：' + (d.model_name || '?') + '（版本 ' + (d.version || '?')
+                        + '，记录 #' + (d.id ?? '?') + '，训练于 ' + (d.train_date || '？') + '）'
+                        + ' · AUC 是测试集口径 · 台账共 ' + (d.total_rows ?? '?') + ' 行'];
+                    if (d.version_rows > 1 || d.active_rows > 1) {
+                        note('identityNote', '⚠ ' + (d.warning || '') + ' —— ' + bits[0], 'warn');
+                    } else {
+                        note('identityNote', bits[0], '');
+                    }
+                    return;
+                }
+            } catch (e) { thrown = String(e); }
+
+            // 走到这里 = 没有线上模型，或者根本没查到。两件事必须两句话。
+            const msg = thrown ? ('查不了：请求没成功（' + thrown + '）')
+                : (d ? readErr(d) : ('查不了：HTTP ' + status));
+            // 语义色：设计态（没人批准过 = 无数据）用灰，真故障（记录在、文件坏了/读不出）用琥珀
+            const byDesign = d && (d.state === 'none_approved' || d.state === 'no_rows'
+                || d.state === 'approved_not_active');
+            note('identityNote', '⚠ ' + msg + (thrown || !byDesign ? ' ' + kept(lastOk.active, 'active') : ''),
+                byDesign ? 'dead' : 'warn');
+        }
+
+        async function loadPredictions() {
+            let d = null, status = 0, thrown = '';
+            try {
+                const res = await fetch("/api/predictions");
+                status = res.status;
+                d = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    lastOk.pred = new Date();
+                    document.getElementById("lastUpdate").textContent =
+                        "更新: " + (d.time || "--") + (d.run_age_days === null || d.run_age_days === undefined
+                            ? '' : '（' + d.run_age_days + ' 天前）');
+                    const dates = d.signal_dates || [];
+                    const bits = ['这批信号：跑批于 ' + (d.time ? String(d.time).replace('T', ' ') : '？')
+                        + (d.run_age_days === null || d.run_age_days === undefined ? ''
+                            : '（' + d.run_age_days + ' 天前）')
+                        + ' · 信号截面交易日 ' + (dates.length ? dates.join('、') : '（记录里没有）')
+                        + ' · 记名模型 ' + (d.best_model || '?')
+                        + ' AUC ' + (d.best_auc ? (parseFloat(d.best_auc) * 100).toFixed(2) + '%' : '?')
+                        + ' · 版本 ' + (d.version || '?')
+                        + (d.version_rows && d.version_rows > 1 ? '（该版本号对应 ' + d.version_rows + ' 行）' : '')
+                        + (d.models_in_run ? ' · 同一次跑训了 ' + d.models_in_run + ' 个模型' : '')];
+                    // 三条告警彼此独立：写成 if/else if 会在同时命中时只说第一条
+                    // （node 层实测：身份风险把"20 天没跑"整条藏掉）
+                    const alerts = [];
+                    if (d.identity_warning) alerts.push(d.identity_warning);
+                    if (dates.length > 1) {
+                        alerts.push('榜上出现了 ' + dates.length + ' 个不同交易日（'
+                            + dates.join('、') + '），各行不是同一天的数据');
+                    }
+                    if (d.run_age_days !== null && d.run_age_days !== undefined && d.run_age_days > 3) {
+                        alerts.push('这批信号已 ' + d.run_age_days + ' 天没更新');
+                    }
+                    note('signalNote',
+                        (alerts.length ? '⚠ ' + alerts.join('；') + ' —— ' : '') + bits[0],
+                        alerts.length ? 'warn' : '');
+                    renderPredictions(d.predictions || []);
+                    const rs = d.risk_summary || {};
+                    if (rs.status === 'ok') {
+                        const onset = rs.n_wvf_onset ?? 0;
+                        const dn = rs.n_macd_hist_dn ?? 0;
+                        const both = rs.n_onset_and_hist_dn ?? 0;
+                        note('riskNote',
+                            '当日风险提示（' + (rs.as_of || '截面日期缺失') + '）：WVF 绿柱首日 '
+                            + onset + ' 只 · MACD 柱翻绿 ' + dn + ' 只'
+                            + (both ? ' · 同日 ' + both + ' 只' : '')
+                            + ' —— 提示，不是买卖建议',
+                            (onset || dn) ? 'warn' : '');
+                    } else if (rs.status === 'error') {
+                        note('riskNote', '⚠ 风险旗标计算失败：' + (rs.error || '后端没给原因'), 'warn');
+                    } else {
+                        note('riskNote', '这批日志没有风险旗标数据（流水线版本早于该功能）', 'dead');
+                    }
+                    renderRiskList(d.risk_list, rs.status, rs.as_of);
+                    return;
+                }
+            } catch (e) { thrown = String(e); }
+
+            const msg = thrown ? ('查不了：请求没成功（' + thrown + '）')
+                : (d ? readErr(d) : ('查不了：HTTP ' + status));
+            // 读不到绝不删已有列表：清掉它 = 把"查不了"演成"没有预测"
+            note('signalNote', '⚠ ' + msg + ' ' + kept(lastOk.pred, 'pred'), 'warn');
+            note('riskNote', '风险提示：这一拍没读到，这一格不可用', 'dead');
+            renderRiskList(undefined, 'fetch_error');
+        }
+
+        async function loadModels() {
+            let d = null, status = 0, thrown = '';
+            try {
+                const res = await fetch("/api/models");
+                status = res.status;
+                d = await res.json().catch(() => ({}));
+                if (res.ok && Array.isArray(d)) {
+                    lastOk.models = new Date();
+                    renderHistory(d);
+                    renderModelComparison(d);
+                    const clash = d.filter(h => (h.version_rows || 0) > 1).length;
+                    note('historyNote', `近 ${d.length} 条训练记录（后端 LIMIT 20，多于这个数的看不见）`
+                        + (clash ? ` · ${clash} 条与其他记录共用版本号` : ''), clash ? 'warn' : '');
+                    return;
+                }
+            } catch (e) { thrown = String(e); }
+            const msg = thrown ? ('查不了：请求没成功（' + thrown + '）')
+                : (d && !Array.isArray(d) ? readErr(d) : ('查不了：HTTP ' + status + ' 返回的不是列表'));
+            // 读不到不清空表格：那会把"查不了"演成"没有记录"
+            note('historyNote', '⚠ 训练历史 ' + msg + kept(lastOk.models, 'models'), 'warn');
+        }
+
+        async function loadData() {
+            await loadActive();
+            await loadPredictions();
+            await loadModels();
+            await loadPending();
+            // 特征重要性自己是一个接口，不挂在 /api/models 的成败上：
+            // 以前它在 renderModelComparison 尾部被顺手调一次，训练历史一坏它就无声停在旧轮次。
+            await loadFeatureImportance();
+        }
+
+        function renderPredictions(predictions) {
+            const container = document.getElementById("predictions");
+            const legend = document.getElementById("riskLegend");
+            if (!predictions.length) {
+                container.innerHTML = '<div class="empty-state"><div>这一轮跑完了，但一条预测都没落下来</div></div>';
+                if (legend) legend.hidden = true;
+                return;
+            }
+            let html = '';
+            let hasRisk = false;
+            predictions.forEach(p => {
+                const signalClass = p.prediction === 1 ? 'signal-up' : 'signal-down';
+                const signal = p.signal || (p.prediction === 1 ? '看涨' : '看跌');
+                const prob = (p.probability * 100).toFixed(1);
+                const barColor = p.prediction === 1 ? 'var(--green)' : 'var(--red)';
+                const r = p.risk || {};
+                let chips = '';
+                if (r.wvf_onset) {
+                    chips += '<span class="risk-badge" title="WVF 绿柱首日：盘中出现异常下探。研究口径 20 日超额为负；风险提示，不是买卖建议。">WVF</span>';
+                }
+                if (r.macd_hist_dn) {
+                    chips += '<span class="risk-badge" title="MACD 柱由正翻负：动量转弱。研究口径 20 日超额为负；风险提示，不是买卖建议。">MACD</span>';
+                }
+                hasRisk = hasRisk || chips !== '';
+                html += `
+                <div class="prediction-row">
+                    <div class="pred-left">
+                        <span class="stock-code" style="cursor:pointer;" onclick="openStockDossier('${esc(p.stock_code)}')" title="点击查看 360° 跨应用全景穿透档案">${esc(p.stock_code)} <span style="font-size:10px; color:var(--dai); border:1px solid rgba(111,146,181,0.4); padding:0 3px; border-radius:2px; margin-left:2px;">360°</span></span>
+                        ${chips}
+                    </div>
+                    <span style="color:var(--text2);font-size:12px">${esc(p.trade_date || '无日期')}</span>
+                    <span style="color:var(--text2)">¥${p.close_price?.toFixed(2) || '--'}</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width:${prob}%;background:${barColor}"></div>
+                    </div>
+                    <span class="${signalClass}">${esc(signal)} ${prob}%</span>
+                </div>`;
+            });
+            container.innerHTML = html;
+            if (legend) legend.hidden = !hasRisk;
+        }
+
+        // 风险名单独立于概率前 10：只渲染流水线当日带旗标的几只。
+        // 三种"没有"分开：字段缺失（旧日志）/ 本轮计算失败 / 接口没读到，都不许显示 0。
+        function renderRiskList(rows, riskStatus, asOf) {
+            const box = document.getElementById("riskList");
+            if (!box) return;
+            if (riskStatus === 'fetch_error') {
+                box.innerHTML = '';
+                note('riskListNote', '风险名单：这一拍没读到，这一格不可用', 'dead');
+                return;
+            }
+            if (!Array.isArray(rows)) {
+                box.innerHTML = '';
+                note('riskListNote',
+                    riskStatus === 'error'
+                        ? '风险名单不可用：本轮风险计算失败（原因见上一格）'
+                        : '这批日志没有风险名单（流水线版本早于该功能）',
+                    'dead');
+                return;
+            }
+            if (!rows.length) {
+                box.innerHTML = '<div class="empty-state"><div>今日无风险触发</div></div>';
+                note('riskListNote', '今日 WVF 首绿 / MACD 柱翻绿均为 0 只', 'dead');
+                return;
+            }
+            const fmt = (v, d) => (v === null || v === undefined || isNaN(Number(v)))
+                ? '--' : Number(v).toFixed(d);
+            const body = rows.map(r => {
+                let chips = '';
+                if (r.wvf_onset) {
+                    chips += '<span class="risk-badge" title="WVF 绿柱首日：盘中出现异常下探。风险提示，不是买卖建议。">WVF</span>';
+                }
+                if (r.macd_hist_dn) {
+                    chips += '<span class="risk-badge" title="MACD 柱由正翻负：动量转弱。风险提示，不是买卖建议。">MACD</span>';
+                }
+                return '<tr>'
+                    + '<td style="font-weight:600; cursor:pointer;" onclick="openStockDossier(\'' + esc(r.stock_code) + '\')" title="点击查看 360° 跨应用全景穿透档案">' + esc(r.stock_code) + ' <span style="font-size:10px; color:var(--dai); border:1px solid rgba(111,146,181,0.4); padding:0 3px; border-radius:2px; margin-left:2px;">360°</span></td>'
+                    + '<td>' + chips + '</td>'
+                    + '<td>' + fmt(r.wvf, 2) + '</td>'
+                    + '<td>' + fmt(r.macd_hist, 4) + '</td>'
+                    + '</tr>';
+            }).join('');
+            box.innerHTML = '<table><thead><tr><th>股票代码</th><th>旗标</th>'
+                + '<th>WVF</th><th>MACD 柱</th></tr></thead><tbody>' + body + '</tbody></table>';
+            note('riskListNote',
+                '当日风险名单 ' + rows.length + ' 只（' + (asOf || '截面日期缺失') + '）：'
+                + 'WVF 首绿 / MACD 柱翻绿 —— 提示，不是买卖建议',
+                'warn');
+        }
+
+        function renderHistory(hist) {
+            const body = document.getElementById("historyBody");
+            if (!hist.length) {
+                body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text2);padding:20px;">暂无训练记录</td></tr>';
+                return;
+            }
+            const statusMap = {
+                // 工作流状态不占行情色：本页 --green 的值是朱砂（涨）、--red 是青瓷（跌），
+                // 拿它们标"已批准/已驳回"会把审批状态读成涨跌。三档各给一种非行情色。
+                approved: ['已批准', 'var(--blue)'],
+                pending:  ['待审批', 'var(--orange)'],
+                rejected: ['已驳回', 'var(--text2)']
+            };
+            let html = '';
+            hist.forEach(h => {
+                const [sTxt, sColor] = statusMap[h.status || 'pending'] || [h.status, 'var(--text2)'];
+                // 存量有 4 个版本号被 4~6 行共用（旧版秒级版本号同秒存了 6 个模型）。
+                // 只印 version 会让人以为这是"6 个能分别批准的模型"，按号批准会一次上线 6 个。
+                const shared = (h.version_rows || 0) > 1;
+                const ver = esc(h.version || '--')
+                    + (shared ? ` <span style="color:var(--orange)">（${h.version_rows} 行共用此号）</span>` : '');
+                html += `
+                <tr>
+                    <td><span class="badge-model">${ver}</span><span style="color:var(--text2);font-size:11px"> #${esc(h.id)}</span></td>
+                    <td>${esc(h.model_name) || '--'}</td>
+                    <td>${h.train_samples || '--'}</td>
+                    <td>${h.test_samples || '--'}</td>
+                    <td style="color:${parseFloat(h.auc)>0.5?'var(--green)':'var(--red)'}">${h.auc ? (parseFloat(h.auc)*100).toFixed(1)+'%' : '--'}</td>
+                    <td style="color:${sColor}">${sTxt}</td>
+                    <td style="color:var(--text2)">${h.created_at ? new Date(h.created_at).toLocaleString('zh-CN') : '--'}</td>
+                </tr>`;
+            });
+            body.innerHTML = html;
+        }
+
+        async function loadPending() {
+            const box = document.getElementById("pendingList");
+            let d = null, rows = null, status = 0, thrown = '';
+            try {
+                const res = await fetch("/api/pending");
+                status = res.status;
+                d = await res.json().catch(() => ({}));
+                if (!res.ok) { thrown = readErr(d); rows = null; }
+                else rows = d;
+            } catch(e) { thrown = '请求没成功（' + String(e) + '）'; }
+
+            if (rows === null) {
+                // 「查不了」和「没有待审批」是两件事，旧写法两个都印"接口不可用"再回空列表
+                note('pendingNote', '⚠ 待审批清单' + (thrown || ('查不了：HTTP ' + status))
+                    + kept(lastOk.pending, 'pending'), 'warn');
+                return;
+            }
+            lastOk.pending = new Date();
+            if (!rows.length) {
+                note('pendingNote', '库里没有待审批版本（新跑的流水线还没出货，或都已批/驳）', 'dead');
+                box.innerHTML = '<div class="empty-state"><div>无待审批版本</div></div>';
+                return;
+            }
+            const clashes = rows.filter(r => (r.version_rows || 0) > 1);
+            note('pendingNote', `${rows.length} 条待审批 · 按记录 id 逐条操作`
+                + (clashes.length ? ` · 其中 ${clashes.length} 条的版本号被多行共用，按钮已按 id 定位` : ''),
+                clashes.length ? 'warn' : '');
+            box.innerHTML = rows.map(r => {
+                const shared = (r.version_rows || 0) > 1;
+                return `
+                    <div style="display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;">
+                        <span style="color:var(--text2);font-size:11px;min-width:34px">#${esc(r.id)}</span>
+                        <span class="badge-model">${esc(r.version)}</span>
+                        <span style="min-width:110px">${esc(r.model_name) || '--'}</span>
+                        <span style="color:var(--text2);min-width:90px">AUC ${r.auc ? (parseFloat(r.auc)*100).toFixed(1)+'%' : '--'}</span>
+                        <span style="color:var(--text2);flex:1;min-width:160px;font-size:12px">${esc(r.notes) || ''}</span>
+                        ${shared ? `<span style="color:var(--orange);font-size:12px">⚠ 此版本号对应 ${r.version_rows} 行，按号批准会一次上线 ${r.version_rows} 个</span>` : ''}
+                        <button class="btn-approve" data-id="${esc(r.id)}" data-label="#${esc(r.id)} ${esc(r.model_name)}">批准上线</button>
+                        <button class="btn-reject" data-id="${esc(r.id)}" data-label="#${esc(r.id)} ${esc(r.model_name)}">驳回</button>
+                    </div>`;
+            }).join('');
+            box.querySelectorAll(".btn-approve").forEach(b => b.onclick = () => review("approve", b.dataset.id, b.dataset.label));
+            box.querySelectorAll(".btn-reject").forEach(b => b.onclick = () => review("reject", b.dataset.id, b.dataset.label));
+        }
+
+        async function review(action, id, label) {
+            // 只发 id：version 在存量数据里不唯一，按号审批会让后端把 N 行一起改掉
+            const body = action === "reject"
+                ? { id: Number(id), reason: ("驳回 " + (label || ('#' + id))) }
+                : { id: Number(id), notes: "看板批准上线 #" + id };
+            try {
+                const res = await fetch("/api/" + action, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body)
+                });
+                const out = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    alert("操作失败（" + res.status + "）：" + readErr(out)
+                        + (out.reason === 'target_not_unique' ? '\n（请改用记录 id 逐条操作）' : ''));
+                    return;
+                }
+                await loadPending();
+                await loadData();
+            } catch(e) { alert("请求异常: " + e); }
+        }
+
+        function renderModelComparison(hist) {
+            const body = document.getElementById("modelBody");
+            // 按模型分组，取每个模型最新的结果
+            const latest = {};
+            hist.forEach(h => {
+                const name = h.model_name || 'unknown';
+                if (!latest[name] || new Date(h.created_at) > new Date(latest[name].created_at)) {
+                    latest[name] = h;
+                }
+            });
+
+            let html = '';
+            Object.values(latest).forEach(m => {
+                const isActive = m.is_active;
+                html += `
+                <tr>
+                    <td style="font-weight:600">${m.model_name || '--'}</td>
+                    <td>${m.accuracy ? (parseFloat(m.accuracy)*100).toFixed(1)+'%' : '--'}</td>
+                    <td>${m.precision_score ? (parseFloat(m.precision_score)*100).toFixed(1)+'%' : '--'}</td>
+                    <td>${m.recall_score ? (parseFloat(m.recall_score)*100).toFixed(1)+'%' : '--'}</td>
+                    <td>${m.f1_score ? (parseFloat(m.f1_score)*100).toFixed(1)+'%' : '--'}</td>
+                    <td style="font-weight:600;color:${parseFloat(m.auc)>0.5?'var(--green)':'var(--red)'}">${m.auc ? (parseFloat(m.auc)*100).toFixed(1)+'%' : '--'}</td>
+                    <td>${isActive ? '<span class="badge badge-active">当前最优</span>' : ''}</td>
+                </tr>`;
+            });
+            body.innerHTML = html || '<tr><td colspan="7" style="text-align:center;color:var(--text2);">暂无数据</td></tr>';
+        }
+
+        // FEATIMP_VERDICT_START
+        // 纯函数：只吃 (HTTP 状态, JSON 体, 抛出来的异常文本)，吐"这一格该说什么"。
+        // 抽出来是为了让守卫能在 node 里真跑它（在 HTML 里 grep 到"读不动"只证明字在，不证明话会出现）。
+        // 不许碰 DOM、不许依赖 esc —— 渲染那一半在 loadFeatureImportance 里。
+        //
+        // fault 这个布尔是本 REQ 的正面教材：它把"查不了"与"这一轮没有"分开放，
+        // 因为两者对**旧图**的处理相反 —— 查不了要留着旧图并写明是几点拿的（和回测卡、
+        // 待审批清单同一姿势），"这一轮没有"必须把旧图清掉，否则上一轮的图会替本轮答话。
+        function featImpVerdict(status, body, thrown) {
+            const b = body || {};
+            const err = b.error || '';
+            const reason = b.reason || '';
+            if (thrown) {
+                return {kind: 'net_error', fault: true,
+                        text: '特征重要性查不了：请求没成功（' + thrown + '）—— 不代表这一轮没有',
+                        key: null, missing: []};
+            }
+            if (status === 503 || reason === 'source_unavailable') {
+                return {kind: 'source_down', fault: true,
+                        text: '数据源读不动（HTTP 503，不是"还没跑"）：' + (err || '后端没给原因'),
+                        key: null, missing: []};
+            }
+            if (status === 404 && reason === 'no_run_yet') {
+                return {kind: 'no_run', fault: false, text: '还没有任何流水线运行记录（日志文件不存在）',
+                        key: null, missing: []};
+            }
+            if (status === 404 && reason === 'empty_log') {
+                return {kind: 'empty_log', fault: true,
+                        text: '流水线日志是空列表（跑过但一条都没落下来）—— 这是数据面坏了，不是没跑',
+                        key: null, missing: []};
+            }
+            if (status === 404 && reason === 'no_feature_importance_in_run') {
+                return {kind: 'run_no_data', fault: false,
+                        text: '这一轮跑完了，但没有落特征重要性数据',
+                        key: null, missing: []};
+            }
+            if (status < 200 || status >= 300) {
+                return {kind: 'other_http', fault: true,
+                        text: '接口异常（HTTP ' + status + '）：' + (err || '接口没给原因'),
+                        key: null, missing: []};
+            }
+            const models = b.models || {};
+            const keys = Object.keys(models);
+            if (!keys.length) {
+                return {kind: 'no_models', fault: false,
+                        text: '接口通了，但一个模型的特征重要性都没带回来',
+                        key: null, missing: b.models_without_importance || []};
+            }
+            const missing = b.models_without_importance || [];
+            const bk = b.best_key;
+            const best = b.best_model || '';
+            if (bk && models[bk]) {
+                return {kind: models[bk].length ? 'chart' : 'model_empty', fault: false,
+                        text: models[bk].length ? ''
+                              : '胜出模型 ' + best + '（' + bk + '）这一轮没有特征重要性数据',
+                        key: bk, missing: missing};
+            }
+            // best_key 为空 / 指不到 models 里的键：后端宁可给 null 也不猜，这里同样不猜——
+            // 但可以把第一个键当"看得见的样本"显示出来，**前提是把"它不是胜出的那个"说明白**。
+            const first = keys[0];
+            return {kind: models[first].length ? 'chart_guessed' : 'model_empty', fault: false,
+                    text: models[first].length ? ''
+                          : '认不出哪个是胜出模型，且第一个样本（' + first + '）也没有数据',
+                    key: first, best: best, missing: missing, guessed: true};
+        }
+        // FEATIMP_VERDICT_END
+
+        let featimpLastHtml = '';   // 上一次成功渲染的整块图；"查不了"那一类照抄它并标明是旧值
+
+        async function loadFeatureImportance() {
+            const el = document.getElementById('featureImportance');
+            let d = null, status = 0, thrown = '';
+            try {
+                const res = await fetch('/api/feature-importance');
+                status = res.status;
+                d = await res.json().catch(() => ({}));
+            } catch (e) {
+                thrown = String(e);
+            }
+            const v = featImpVerdict(status, d, thrown);
+            // 下面每一条分支都**必须写一次容器**：旧写法 `if (!features.length) return;`
+            // 会把卡片永远留在空白，等于"这一格不存在"，比说错话更糟。
+            if (v.fault) {
+                el.innerHTML = '<div class="note-line warn" style="margin-bottom:10px">⚠ '
+                    + esc(v.text) + ' ' + kept(lastOk.featimp, 'featimp') + '</div>' + featimpLastHtml;
+                return;
+            }
+            if (v.kind !== 'chart' && v.kind !== 'chart_guessed') {
+                // 「这一轮没有」：旧图必须清掉，所以 featimpLastHtml 也要一起作废
+                featimpLastHtml = '';
+                lastOk.featimp = null;
+                el.innerHTML = '<div class="empty-state"><div>' + esc(v.text) + '</div>'
+                    + (v.missing && v.missing.length
+                        ? '<div style="margin-top:8px;color:var(--text2);font-size:12px;">本轮训了但没落特征重要性的模型：'
+                          + esc(v.missing.join('、')) + '</div>' : '')
+                    + '</div>';
+                return;
+            }
+            const features = ((d && d.models) || {})[v.key] || [];
+            lastOk.featimp = new Date();
+            const maxImp = Math.max.apply(null, features.map(f => f.importance));
+            const colors = ['#c9995a', '#8a6f9e', '#8fa3ba', '#569a78', '#d4544a', '#a26048', '#cfc3ae', '#6d8a74', '#9e6b6b', '#a08a5f'];
+            const modelName = esc(String(v.key).replace('_', ' ').toUpperCase());
+            // 出处三件齐：哪个模型 · 哪一轮（版本）· 什么时候跑的
+            const src = '数据出处：' + esc(String((d && d.version) || '版本号缺失'))
+                + ' · ' + esc(String((d && d.run_time) || '运行时间缺失'));
+            const head = v.kind === 'chart_guessed'
+                ? '<div class="note-line warn" style="margin-bottom:10px">⚠ 下面这个不是本轮胜出的模型'
+                    + '（胜出：' + esc(v.best || '日志里没写') + '，但特征重要性数据里没有它）。'
+                    + '显示的是样本模型: ' + modelName + '</div>'
+                    + '<div style="margin-bottom:12px;color:var(--text2);font-size:13px;">' + src + '</div>'
+                : '<div style="margin-bottom:12px;color:var(--text2);font-size:13px;">模型: ' + modelName
+                    + '（本轮胜出） · ' + src + '</div>';
+            const miss = (v.missing || []).length
+                ? '<div class="note-line" style="margin-bottom:10px;color:var(--text2);font-size:12px;">'
+                  + '本轮训了但没落特征重要性的模型：' + esc(v.missing.join('、'))
+                  + '（树模型的 gain/impurity 才有这个数，LSTM/Transformer 没有属正常）</div>'
+                : '';
+            let html = head + miss;
+            const denom = maxImp > 0 ? maxImp : 1;   // 全 0 重要性也要画成 0%，不许画成 width:NaN%
+            features.slice(0, 10).forEach((f, i) => {
+                const pct = (f.importance / denom * 100).toFixed(1);
+                html += `
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+                    <div style="width:160px;text-align:right;font-size:13px;color:var(--text2);font-family:monospace;">${esc(f.feature)}</div>
+                    <div style="flex:1;height:22px;background:rgba(240, 235, 224,0.06);overflow:hidden;position:relative;">
+                        <div style="width:${pct}%;height:100%;background:${colors[i % colors.length]};transition:width 0.8s ease;"></div>
+                    </div>
+                    <div style="width:80px;font-size:13px;font-weight:600;color:${colors[i % colors.length]}">${(f.importance * 100).toFixed(2)}%</div>
+                </div>`;
+            });
+            if (features.length > 10) {
+                html += '<div style="color:var(--text2);font-size:12px;margin-top:6px;">'
+                    + '这里只画重要性最高的 10 个，本轮这个模型一共 ' + features.length + ' 个特征（其余 '
+                    + (features.length - 10) + ' 个看不见）</div>';
+            }
+            featimpLastHtml = html;
+            el.innerHTML = html;
+        }
+
+        async function loadBacktest() {
+            // 两张卡的占位文案都是"暂无…运行流水线后显示"：所以**接口坏了必须说话**，
+            // 否则"查不了"会被原样读成"这一轮没跑"（旧写法是 `if (!res.ok) return;` 静默返回）。
+            const btEl = document.getElementById('backtestSection');
+            const ceEl = document.getElementById('crossEntropySection');
+            let d = null, status = 0, thrown = '';
+            try {
+                const res = await fetch('/api/predictions');
+                status = res.status;
+                d = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    const msg = '回测/交叉熵 ' + readErr(d) + '（HTTP ' + status + '，不是"还没跑"）'
+                        + ' ' + kept(lastOk.pred, 'pred');
+                    btEl.innerHTML = '<div class="note-line warn" style="padding:12px">⚠ ' + msg + '</div>';
+                    ceEl.innerHTML = '<div class="note-line dead" style="padding:12px">同上，这一格也没查到</div>';
+                    return;
+                }
+            } catch (e) {
+                thrown = String(e);
+                btEl.innerHTML = '<div class="note-line warn" style="padding:12px">⚠ 回测/交叉熵 '
+                    + '查不了：请求没成功（' + esc(thrown) + '）' + kept(lastOk.pred, 'pred') + '</div>';
+                ceEl.innerHTML = '<div class="note-line dead" style="padding:12px">同上，这一格也没查到</div>';
+                return;
+            }
+            const data = d || {};
+            const bt = data.backtest || {};
+            const ce = data.cross_entropy || {};
+            const runAt = data.version ? ('版本 ' + esc(String(data.version)))
+                                       : esc(String(data.time || '未知轮次'));
+
+            // 回测
+            if (bt.initial_capital) {
+                const retColor = bt.total_return_pct >= 0 ? 'var(--green)' : 'var(--red)';
+                btEl.innerHTML = `
+                    <div class="metric-grid" style="margin-bottom:20px;">
+                        <div class="metric-item"><div class="metric-label">初始资金</div><div class="metric-value" style="font-size:18px">¥${(bt.initial_capital/10000).toFixed(0)}万</div></div>
+                        <div class="metric-item"><div class="metric-label">最终资金</div><div class="metric-value" style="font-size:18px;color:${retColor}">¥${(bt.final_capital/10000).toFixed(1)}万</div></div>
+                        <div class="metric-item"><div class="metric-label">总收益率</div><div class="metric-value" style="color:${retColor}">${bt.total_return_pct}%</div></div>
+                        <div class="metric-item"><div class="metric-label">年化收益</div><div class="metric-value" style="color:${bt.annual_return_pct>=0?'var(--green)':'var(--red)'}">${bt.annual_return_pct}%</div></div>
+                    </div>
+                    <div class="metric-grid">
+                        <div class="metric-item"><div class="metric-label">最大回撤</div><div class="metric-value" style="color:var(--red)">${bt.max_drawdown_pct}%</div></div>
+                        <div class="metric-item"><div class="metric-label">夏普比率</div><div class="metric-value" style="color:var(--accent)">${bt.sharpe_ratio}</div></div>
+                        <div class="metric-item"><div class="metric-label">胜率</div><div class="metric-value" style="color:var(--blue)">${bt.win_rate_pct}%</div></div>
+                        <div class="metric-item"><div class="metric-label">盈亏比</div><div class="metric-value" style="color:var(--orange)">${bt.profit_loss_ratio}</div></div>
+                    </div>`;
+            } else {
+                btEl.innerHTML = `<div class="note-line dead" style="padding:12px">${runAt} 那一轮没有回测结果`
+                    + '（流水线跑完了但这一项没落盘，不是读不到）</div>';
+            }
+
+            // 交叉熵：生产端 compute_cross_entropy 出数时**没有** status 键，
+            // 数据不足或算失败时只回 {"status": 原因}。旧写法 `if (ce.cross_entropy)` 把后两格
+            // 一起念成"暂无交叉熵数据，运行流水线后显示"=把"跑了但失败"说成"还没跑"。
+            const ceDays = Array.isArray(ce.daily_results) ? ce.daily_results.length : 0;
+            if (ce.cross_entropy) {
+                ceEl.innerHTML = `
+                    <div class="metric-grid">
+                        <div class="metric-item"><div class="metric-label">总交叉熵</div><div class="metric-value" style="color:var(--accent)">${ce.cross_entropy}</div></div>
+                        <div class="metric-item"><div class="metric-label">日均交叉熵</div><div class="metric-value" style="color:var(--blue)">${ce.daily_avg}</div></div>
+                        <div class="metric-item"><div class="metric-label">日均标准差</div><div class="metric-value" style="color:var(--orange)">${ce.daily_std}</div></div>
+                    </div>
+                    <div class="note-line" style="margin-top:8px">出处：${runAt} · 口径：测试集逐日 log loss`
+                    + ` · 逐日明细这里只有最近 ${ceDays} 条（落盘时被截过，多于这个数的看不见）</div>`;
+            } else if (ce.status) {
+                ceEl.innerHTML = `<div class="note-line warn" style="padding:12px">⚠ 交叉熵评估`
+                    + `跑过了但没出数：${esc(String(ce.status))}（${runAt} 那一轮，不是"还没跑"）</div>`;
+            } else {
+                ceEl.innerHTML = `<div class="note-line dead" style="padding:12px">${runAt} 那一轮没有交叉熵记录`
+                    + '（这一步没执行到，和上面"跑了但失败"是两回事）</div>';
+            }
+        }
+
+        async function checkMomlBridge() {
+            try {
+                const res = await fetch("/api/bridge/moml/status");
+                const data = await res.json();
+                const dot = document.getElementById("momlBridgeDot");
+                const text = document.getElementById("momlBridgeText");
+                const badge = document.getElementById("momlBadge");
+                if (data && data.online) {
+                    if (dot) dot.style.background = "#4caf50";
+                    if (text) text.innerHTML = `<span style="color:#4caf50;">●</span> 墨.ML 就绪 (${data.version || 'v2.2'})`;
+                    if (badge) badge.innerHTML = `<span style="color:#4caf50;">[已联通 8800]</span>`;
+                } else {
+                    if (dot) dot.style.background = "#888";
+                    if (text) text.innerHTML = `<span style="color:#aaa;">○</span> 墨.ML 未运行 (点击呼出)`;
+                    if (badge) badge.innerHTML = `<span style="color:var(--text2);">[未启动 8800]</span>`;
+                }
+            } catch (e) {
+                console.warn("checkMomlBridge failed:", e);
+            }
+        }
+
+        async function launchMoml() {
+            const text = document.getElementById("momlBridgeText");
+            if (text) text.innerText = "正在唤醒 墨.ML...";
+            try {
+                const res = await fetch("/api/bridge/moml/launch", { method: "POST" });
+                const data = await res.json();
+                if (data.ok) {
+                    setTimeout(checkMomlBridge, 2000);
+                } else {
+                    alert("唤醒 墨.ML 失败: " + (data.error || "未知原因"));
+                }
+            } catch (e) {
+                alert("请求唤醒 墨.ML 异常: " + e);
+            }
+        }
+
+        async function loadMomlPaper() {
+            try {
+                const res = await fetch("/api/bridge/moml/paper");
+                const data = await res.json();
+                const cashEl = document.getElementById("paper-cash");
+                const posCountEl = document.getElementById("paper-pos-count");
+                const detailEl = document.getElementById("momlPaperDetail");
+                if (data && !data.error) {
+                    const cash = parseFloat(data.cash || 0);
+                    const positions = data.positions || {};
+                    const posKeys = Object.keys(positions);
+                    if (cashEl) cashEl.innerText = '¥' + cash.toLocaleString('zh-CN', { minimumFractionDigits: 2 });
+                    if (posCountEl) posCountEl.innerText = posKeys.length;
+                    
+                    if (posKeys.length === 0) {
+                        detailEl.innerHTML = '<div style="color:var(--text2); padding:4px 0;">当前模拟盘为空仓状态。可点击上方「一键推送到 墨.ML 模拟盘」完成多因子组合建仓建账。</div>';
+                    } else {
+                        let html = '<div style="display:flex; flex-wrap:wrap; gap:12px; margin-top:4px;">';
+                        posKeys.forEach(k => {
+                            const p = positions[k];
+                            const cost = parseFloat(p.avg_cost || 0).toFixed(2);
+                            const qty = p.qty || 0;
+                            html += `<div style="background:var(--bg); border:1px solid var(--border); padding:6px 10px; border-radius:4px; font-size:12px; display:flex; align-items:center; gap:8px;">
+                                <span style="font-weight:600; color:var(--accent); cursor:pointer;" onclick="openStockDossier('${k}')" title="打开360°全景穿透档案">${k}</span>
+                                <span style="color:var(--text2);">持仓: ${qty}股</span>
+                                <span style="color:var(--orange);">成本: ¥${cost}</span>
+                                <button class="btn" style="padding:1px 6px; font-size:10px; border-color:var(--zhu); color:var(--zhu);" onclick="sellMomlPaper('${k}', ${qty})">平仓</button>
+                            </div>`;
+                        });
+                        html += '</div>';
+                        detailEl.innerHTML = html;
+                    }
+                } else {
+                    detailEl.innerText = '无法获取模拟盘台账: ' + (data.error || '未知错误');
+                }
+            } catch (e) {
+                console.warn("loadMomlPaper error:", e);
+            }
+        }
+
+        async function cycleMomlPaper() {
+            try {
+                const res = await fetch("/api/bridge/moml/paper-cycle", { method: "POST" });
+                const d = await res.json();
+                if (d.ok) {
+                    alert(`✅ 墨.ML QuantOS 模拟盘盯市结算完成！当前总权益: ¥${Number(d.equity).toLocaleString()} (截至 ${d.as_of})`);
+                    loadMomlPaper();
+                } else {
+                    alert("盯市结算失败: " + (d.error || "未知原因"));
+                }
+            } catch (e) {
+                alert("盯市结算请求异常: " + e);
+            }
+        }
+
+        async function sellMomlPaper(code, qty) {
+            if (!confirm(`确认在 墨.ML QuantOS 模拟盘对 ${code} 执行全额平仓卖出 (${qty} 股)？`)) return;
+            try {
+                const res = await fetch("/api/bridge/moml/paper-sell", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ code: code, qty: qty })
+                });
+                const d = await res.json();
+                if (d.ok) {
+                    alert(`✅ 已在 墨.ML 模拟盘平仓 ${code}！`);
+                    loadMomlPaper();
+                    const modal = document.getElementById("dossierModal");
+                    if (modal && modal.style.display === "flex") {
+                        openStockDossier(code);
+                    }
+                } else {
+                    alert("平仓失败: " + (d.error || "未知原因"));
+                }
+            } catch (e) {
+                alert("平仓请求异常: " + e);
+            }
+        }
+
+        async function resetMomlPaper() {
+            if (!confirm("⚠️ 危险操作：确认重置 墨.ML QuantOS 模拟盘账户（清空所有持仓并恢复初始 100 万元本金）？")) return;
+            try {
+                const res = await fetch("/api/bridge/moml/paper-reset", { method: "POST" });
+                const d = await res.json();
+                if (d.ok) {
+                    alert("✅ 墨.ML QuantOS 模拟盘已重置为初始 100 万元！");
+                    loadMomlPaper();
+                } else {
+                    alert("重置失败: " + (d.error || "未知原因"));
+                }
+            } catch (e) {
+                alert("重置异常: " + e);
+            }
+        }
+
+        async function pushMomlPaper() {
+            if (!confirm("确认将当前 墨.ML 优选组合导入 墨.ML QuantOS 模拟盘建仓（分配金额 ¥200,000）？")) return;
+            try {
+                const res = await fetch("/api/bridge/moml/push-paper", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ amount: 200000 })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    alert(`✅ 模拟盘建仓成功！已执行 ${data.orders_count} 笔订单，剩余可用现金 ¥${parseFloat(data.cash_remaining).toLocaleString('zh-CN', {minimumFractionDigits:2})}`);
+                    loadMomlPaper();
+                } else {
+                    alert("❌ 模拟盘建仓未完全成功: " + (data.error || (data.errors && data.errors.join("; ")) || "请检查日线行情"));
+                    loadMomlPaper();
+                }
+            } catch (e) {
+                alert("建仓请求异常: " + e);
+            }
+        }
+
+        async function loadMomlSignals() {
+            try {
+                const res = await fetch("/api/signals/moml");
+                const data = await res.json();
+                const noteEl = document.getElementById("momlSignalNote");
+                const container = document.getElementById("momlSignalsContainer");
+                if (data && data.signals && data.signals.length) {
+                    noteEl.innerText = `数据来源: ${data.source} · 模型: ${data.model} · 截面日期: ${data.as_of} · 优选标的: ${data.total_signals} 只`;
+                    let html = '<table style="width:100%; border-collapse:collapse; font-size:13px;"><thead><tr style="text-align:left; border-bottom:1px solid var(--border);">';
+                    html += '<th style="padding:8px;">排名</th><th style="padding:8px;">代码</th><th style="padding:8px;">标的名称</th><th style="padding:8px;">预测胜率</th><th style="padding:8px;">置信度</th><th style="padding:8px;">走势倾向</th><th style="padding:8px;">建议仓位</th></tr></thead><tbody>';
+                    data.signals.forEach(s => {
+                        html += `<tr style="border-bottom:1px solid rgba(255,255,255,0.05);">
+                            <td style="padding:8px;">#${s.rank}</td>
+                            <td style="padding:8px; font-family:monospace; color:var(--accent); cursor:pointer;" onclick="openStockDossier('${s.ticker}')" title="点击查看 360° 跨应用全景穿透档案">${s.ticker} <span style="font-size:10px; color:var(--dai); border:1px solid rgba(111,146,181,0.4); padding:0 3px; border-radius:2px; margin-left:2px;">360°</span></td>
+                            <td style="padding:8px; font-weight:600; cursor:pointer;" onclick="openStockDossier('${s.ticker}')">${s.name}</td>
+                            <td style="padding:8px; color:var(--green);">${s.pred_score}</td>
+                            <td style="padding:8px;">${s.confidence}</td>
+                            <td style="padding:8px; color:var(--orange);">${s.trend}</td>
+                            <td style="padding:8px; font-family:monospace;">${s.suggested_weight}</td>
+                        </tr>`;
+                    });
+                    html += '</tbody></table>';
+                    container.innerHTML = html;
+                } else {
+                    noteEl.innerText = '暂无 墨.ML 信号';
+                }
+            } catch (e) {
+                const noteEl = document.getElementById("momlSignalNote");
+                if (noteEl) noteEl.innerText = '无法连接 墨.ML (8800) 信号总线: ' + e;
+            }
+        }
+
+        async function runMomlBacktest() {
+            try {
+                const res = await fetch("/api/signals/moml/backtest", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ days: 60 })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    document.getElementById("momlBacktestResult").style.display = "block";
+                    document.getElementById("bt-cum").innerText = data.cum_return;
+                    document.getElementById("bt-ann").innerText = data.ann_return;
+                    document.getElementById("bt-sharpe").innerText = data.sharpe_ratio;
+                    document.getElementById("bt-dd").innerText = data.max_drawdown;
+                    document.getElementById("bt-win").innerText = data.win_rate;
+                    if (data.equity_curve && data.equity_curve.length > 1) {
+                        const pts = data.equity_curve;
+                        const minVal = Math.min(...pts);
+                        const maxVal = Math.max(...pts);
+                        const range = (maxVal - minVal) || 1e-4;
+                        const w = 560, h = 55;
+                        const coords = pts.map((val, idx) => {
+                            const x = (idx / (pts.length - 1)) * w;
+                            const y = h - ((val - minVal) / range) * (h - 10) - 5;
+                            return `${x.toFixed(1)},${y.toFixed(1)}`;
+                        });
+                        const polyline = coords.join(' ');
+                        const area = `0,${h} ` + polyline + ` ${w},${h}`;
+                        document.getElementById("momlBacktestChart").innerHTML = `
+                            <div style="font-size:11px; color:var(--text2); margin-bottom:4px;">组合净值演化轨迹 (样本期)</div>
+                            <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:55px; overflow:visible;">
+                                <polygon points="${area}" fill="rgba(212,84,74,0.15)"></polygon>
+                                <polyline points="${polyline}" fill="none" stroke="var(--green)" stroke-width="2"></polyline>
+                            </svg>
+                        `;
+                    }
+                }
+            } catch (e) {
+                alert("回测失败: " + e);
+            }
+        }
+
+    <!-- 360° 股票全景穿透档案弹窗 -->
+    <div id="dossierModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.75); z-index:9999; backdrop-filter:blur(6px); align-items:center; justify-content:center;">
+        <div style="background:var(--bg); border:1px solid var(--line-strong); width:92%; max-width:880px; max-height:88vh; border-radius:4px; box-shadow:0 16px 48px rgba(0,0,0,0.85); display:flex; flex-direction:column; overflow:hidden;">
+            <!-- 头部 -->
+            <div style="padding:16px 24px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; background:var(--surface);">
+                <div style="display:flex; align-items:baseline; gap:12px;">
+                    <span id="dos-name" style="font-family:var(--serif); font-size:22px; font-weight:600; color:var(--text);">--</span>
+                    <span id="dos-code" style="font-family:var(--mono); font-size:14px; color:var(--accent);">--</span>
+                    <span id="dos-industry" style="font-size:12px; color:var(--text2); background:var(--surface-hi); padding:2px 8px; border-radius:2px;">--</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:16px;">
+                    <div id="dos-price-box" style="text-align:right;">
+                        <span id="dos-price" style="font-family:var(--serif); font-size:22px; font-weight:700;">--</span>
+                        <span id="dos-chg" style="font-size:13px; margin-left:6px; font-weight:600;">--</span>
+                    </div>
+                    <button onclick="closeStockDossier()" style="background:none; border:none; color:var(--text2); font-size:22px; cursor:pointer; padding:4px 8px; line-height:1;">✕</button>
+                </div>
+            </div>
+            <!-- 内容滚动区域 -->
+            <div style="padding:20px 24px; overflow-y:auto; flex:1; display:flex; flex-direction:column; gap:14px;">
+                <!-- 3 栏核心维度网格 -->
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:12px;">
+                    <!-- 1. 财务基本面与估值 -->
+                    <div style="background:var(--surface); border:1px solid var(--line); padding:14px; border-radius:2px;">
+                        <div style="font-size:12px; font-weight:600; color:var(--zhe); margin-bottom:10px;">📊 财务基本面 (8767 / MySQL)</div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
+                            <div style="color:var(--text2)">总市值: <span id="dos-mcap" style="color:var(--text)">--</span></div>
+                            <div style="color:var(--text2)">ROE: <span id="dos-roe" style="color:var(--text)">--</span></div>
+                            <div style="color:var(--text2)">营业收入: <span id="dos-rev" style="color:var(--text)">--</span></div>
+                            <div style="color:var(--text2)">净利润: <span id="dos-np" style="color:var(--text)">--</span></div>
+                            <div style="color:var(--text2)">资产负债率: <span id="dos-debt" style="color:var(--text)">--</span></div>
+                            <div style="color:var(--text2)">销售毛利率: <span id="dos-gm" style="color:var(--text)">--</span></div>
+                        </div>
+                    </div>
+                    <!-- 2. AI 因子评分与预测 -->
+                    <div style="background:var(--surface); border:1px solid var(--line); padding:14px; border-radius:2px;">
+                        <div style="font-size:12px; font-weight:600; color:var(--zhu); margin-bottom:10px;">📈 AI 因子评分与评级 (QuantFlow)</div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
+                            <div style="color:var(--text2)">综合评分: <span id="dos-score" style="color:var(--zhu); font-weight:700;">--</span></div>
+                            <div style="color:var(--text2)">决策动作: <span id="dos-action" style="color:var(--text); font-weight:600;">--</span></div>
+                            <div style="color:var(--text2)">动量得分: <span id="dos-mom" style="color:var(--text)">--</span></div>
+                            <div style="color:var(--text2)">价值得分: <span id="dos-val" style="color:var(--text)">--</span></div>
+                            <div style="color:var(--text2)">质量得分: <span id="dos-qual" style="color:var(--text)">--</span></div>
+                            <div style="color:var(--text2)">风险评级: <span id="dos-risk" style="color:var(--zhe)">--</span></div>
+                        </div>
+                    </div>
+                    <!-- 3. QuantOS 模拟盘持仓 -->
+                    <div style="background:var(--surface); border:1px solid var(--line); padding:14px; border-radius:2px;">
+                        <div style="font-size:12px; font-weight:600; color:var(--lan); margin-bottom:10px;">💼 墨.ML QuantOS 模拟盘 (8800)</div>
+                        <div id="dos-paper-status" style="font-size:12px; color:var(--text2); line-height:1.6;">
+                            读取中...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. 产业链知识图谱拓扑 -->
+                <div style="background:var(--surface); border:1px solid var(--line); padding:14px; border-radius:2px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <div style="font-size:12px; font-weight:600; color:var(--dai);">🕸️ 产业链上下游拓扑与图谱节点 (8768 / finance_kg)</div>
+                        <span id="dos-kg-degree" style="font-size:11px; color:var(--text2);">--</span>
+                    </div>
+                    <div id="dos-kg-nodes" style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <div style="font-size:12px; color:var(--text2);">图谱数据加载中...</div>
+                    </div>
+                </div>
+
+                <!-- 5. 墨.ML 多Agent投研议会评估 (8800) -->
+                <div style="background:var(--surface); border:1px solid var(--line); padding:14px; border-radius:2px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                        <div style="font-size:12px; font-weight:600; color:var(--lan);">🤖 墨.ML 多Agent投研议会评估 (DeepSeek / Agnes / Jev 多模型共识)</div>
+                        <button class="btn" style="padding:2px 8px; font-size:11px; border-color:var(--lan); color:var(--lan);" onclick="requestMomlAgentResearch()">召集 Agent 会诊</button>
+                    </div>
+                    <div id="dos-agent-research" style="font-size:12px; color:var(--text2); line-height:1.6;">
+                        点击右上角「召集 Agent 会诊」，获取 墨.ML 多个大模型对该标的的多空共识评分与研报视角...
+                    </div>
+                </div>
+
+                <!-- 6. 跨应用直达按钮栏 -->
+                <div style="padding:12px 14px; background:rgba(255,255,255,0.02); border:1px solid var(--line); border-radius:2px;">
+                    <div style="font-size:12px; color:var(--text2); margin-bottom:8px;">🚀 跨应用全景穿透直达：</div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <button class="btn" style="border-color:var(--zhu); color:var(--zhu); font-size:12px;" onclick="triggerDossierBacktest()">⚡ 本标的 120 日量化策略回测</button>
+                        <a id="link-vela" href="#" target="_blank" class="btn" style="text-decoration:none; font-size:12px; border-color:var(--accent);">🕯️ 打开 Vela K线 (8799)</a>
+                        <a id="link-finance" href="#" target="_blank" class="btn" style="text-decoration:none; font-size:12px; border-color:var(--zhe);">📊 金融分析透视 (8767)</a>
+                        <a id="link-kg" href="#" target="_blank" class="btn" style="text-decoration:none; font-size:12px; border-color:var(--dai);">🕸️ 产业链图谱 (8768)</a>
+                        <a id="link-monitor" href="#" target="_blank" class="btn" style="text-decoration:none; font-size:12px; border-color:var(--qing);">📡 行情分时监控 (8766)</a>
+                        <a id="link-sentinel" href="#" target="_blank" class="btn" style="text-decoration:none; font-size:12px; border-color:var(--lan);">📰 企业行情晚报 (8800)</a>
+                        <a id="link-analysis" href="#" target="_blank" class="btn" style="text-decoration:none; font-size:12px; border-color:var(--pink);">📑 财报同业对标 (8800)</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 集群全子系统生态互动雷达与跨应用穿透脚本
+        // =========================================================================
+
+        async function loadEcosystemRadar() {
+            try {
+                const res = await fetch("/api/ecosystem/radar");
+                const data = await res.json();
+                const badge = document.getElementById("radarHealthBadge");
+                const grid = document.getElementById("radarGrid");
+                if (!data || !data.services) return;
+
+                if (badge) {
+                    badge.innerText = `${data.online_count} / ${data.total} 服务运行中 (${data.health_score}%)`;
+                    badge.style.color = data.online_count >= 6 ? "var(--qing)" : "var(--zhe)";
+                }
+
+                let html = "";
+                data.services.forEach(s => {
+                    const statusDot = s.online ? "var(--qing)" : "#666";
+                    const statusText = s.online ? `${s.latency_ms}ms` : "未就绪";
+                    const actionBtn = s.online
+                        ? `<a href="${s.ui_url}" target="_blank" class="btn" style="padding:2px 8px; font-size:11px; text-decoration:none; border-color:var(--line);">打开</a>`
+                        : `<button class="btn" style="padding:2px 8px; font-size:11px; border-color:var(--accent); color:var(--accent);" onclick="launchEcosystemApp('${s.id}')">启动</button>`;
+
+                    html += `
+                    <div style="background:var(--bg); border:1px solid var(--line); padding:10px 12px; border-radius:2px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <span>${s.icon}</span>
+                                <span style="font-size:12px; font-weight:600; color:var(--text);">${s.name}</span>
+                                <span style="font-size:10px; color:var(--text2); font-family:var(--mono);">:${s.port}</span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:4px; font-size:11px; color:var(--text2);">
+                                <span style="width:6px; height:6px; border-radius:50%; background:${statusDot};"></span>
+                                <span>${statusText}</span>
+                            </div>
+                        </div>
+                        <div style="font-size:11px; color:var(--text2); line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${s.description}">
+                            ${s.description}
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px;">
+                            <span style="font-size:10px; color:var(--zhe); background:rgba(201,153,90,0.08); padding:1px 5px; border-radius:2px;">${s.category}</span>
+                            ${actionBtn}
+                        </div>
+                    </div>`;
+                });
+                if (grid) grid.innerHTML = html;
+            } catch (e) {
+                console.warn("loadEcosystemRadar error:", e);
+            }
+        }
+
+        async function launchEcosystemApp(appId) {
+            try {
+                const res = await fetch(`/api/ecosystem/launch/${appId}`, { method: "POST" });
+                const data = await res.json();
+                if (data.ok) {
+                    alert(`🚀 ${data.message || '应用已启动'}`);
+                    setTimeout(loadEcosystemRadar, 1500);
+                } else {
+                    alert(`启动失败: ${data.error || '未知原因'}`);
+                }
+            } catch (e) {
+                alert(`请求失败: ${e}`);
+            }
+        }
+
+        function toggleCopilot() {
+            const box = document.getElementById("copilotBox");
+            if (box) {
+                box.style.display = box.style.display === "none" ? "block" : "none";
+                if (box.style.display === "block") {
+                    document.getElementById("copilotInput").focus();
+                }
+            }
+        }
+
+        async function askCopilot() {
+            const input = document.getElementById("copilotInput");
+            const ansEl = document.getElementById("copilotAnswer");
+            const q = input.value.trim();
+            if (!q) return;
+
+            ansEl.style.display = "block";
+            ansEl.innerText = "正在跨子系统检索并综合研报与基本面数据...";
+            try {
+                const res = await fetch("/api/ecosystem/ask", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ question: q })
+                });
+                const data = await res.json();
+                if (data && data.answer) {
+                    let citeText = "";
+                    if (data.citations && data.citations.length) {
+                        citeText = `\n\n📌 证据来源: ${data.citations.join(" · ")}`;
+                    }
+                    ansEl.innerText = data.answer + citeText;
+                } else {
+                    ansEl.innerText = "抱歉，无法完成回答: " + (data.error || "未返回结果");
+                }
+            } catch (e) {
+                ansEl.innerText = "问答请求异常: " + e;
+            }
+        }
+
+        async function openStockDossier(code) {
+            const modal = document.getElementById("dossierModal");
+            if (!modal) return;
+            modal.style.display = "flex";
+
+            // 初始化占位状态
+            document.getElementById("dos-name").innerText = "加载中...";
+            document.getElementById("dos-code").innerText = code;
+            document.getElementById("dos-industry").innerText = "--";
+            document.getElementById("dos-price").innerText = "--";
+            document.getElementById("dos-chg").innerText = "--";
+
+            try {
+                const res = await fetch(`/api/ecosystem/dossier/${code}`);
+                const d = await res.json();
+                if (!d || d.error) {
+                    document.getElementById("dos-name").innerText = "读取失败";
+                    return;
+                }
+
+                document.getElementById("dos-name").innerText = d.name || code;
+                document.getElementById("dos-code").innerText = d.full_code || code;
+                document.getElementById("dos-industry").innerText = d.industry || "--";
+
+                const q = d.quote || {};
+                const priceEl = document.getElementById("dos-price");
+                const chgEl = document.getElementById("dos-chg");
+                priceEl.innerText = q.close !== undefined ? `¥${Number(q.close).toFixed(2)}` : "--";
+                const pct = Number(q.pct_chg || 0);
+                chgEl.innerText = `${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%`;
+                chgEl.style.color = pct >= 0 ? "var(--green)" : "var(--red)";
+
+                const f = d.fundamentals || {};
+                const fmtM = val => val ? `¥${(Number(val) / 1e4).toFixed(2)} 亿` : "--";
+                document.getElementById("dos-mcap").innerText = fmtM(f.market_cap);
+                document.getElementById("dos-roe").innerText = f.roe ? `${Number(f.roe).toFixed(2)}%` : "--";
+                document.getElementById("dos-rev").innerText = fmtM(f.revenue);
+                document.getElementById("dos-np").innerText = fmtM(f.net_profit);
+                document.getElementById("dos-debt").innerText = f.debt_ratio ? `${Number(f.debt_ratio).toFixed(2)}%` : "--";
+                document.getElementById("dos-gm").innerText = f.gross_margin ? `${Number(f.gross_margin).toFixed(2)}%` : "--";
+
+                const s = d.ai_signals || {};
+                document.getElementById("dos-score").innerText = s.score !== undefined ? `${s.score} 分` : "--";
+                document.getElementById("dos-action").innerText = s.action || "HOLD";
+                document.getElementById("dos-mom").innerText = s.momentum_score ? `${s.momentum_score}` : "--";
+                document.getElementById("dos-val").innerText = s.value_score ? `${s.value_score}` : "--";
+                document.getElementById("dos-qual").innerText = s.quality_score ? `${s.quality_score}` : "--";
+                document.getElementById("dos-risk").innerText = s.risk_level || "中等风险";
+
+                const p = d.paper_trading || {};
+                const paperEl = document.getElementById("dos-paper-status");
+                if (p.held) {
+                    paperEl.innerHTML = `
+                        <div style="color:var(--qing); font-weight:600;">已持仓 (${p.shares} 股)</div>
+                        <div>持仓均价: ¥${Number(p.avg_cost).toFixed(2)} · 市值: ¥${Number(p.market_value).toFixed(2)}</div>
+                        <div>浮动盈亏: <span style="color:${p.unrealized_pnl >= 0 ? 'var(--green)' : 'var(--red)'}">¥${Number(p.unrealized_pnl).toFixed(2)} (${Number(p.pnl_pct).toFixed(2)}%)</span></div>
+                        <div style="margin-top:6px;"><button class="btn" style="padding:2px 8px; font-size:11px; border-color:var(--zhu); color:var(--zhu);" onclick="sellMomlPaper('${code}', ${p.shares})">一键平仓此标的</button></div>
+                    `;
+                } else {
+                    paperEl.innerHTML = `
+                        <div>当前 QuantOS 模拟盘未持仓该标的。</div>
+                        <div style="margin-top:4px;"><a href="javascript:void(0)" onclick="pushSingleToMoml('${code}', '${d.name}')" style="color:var(--accent); text-decoration:none;">[一键加入模拟盘买入名单]</a></div>
+                    `;
+                }
+
+                // 重置 Agent 会诊卡片提示
+                const agentBox = document.getElementById("dos-agent-research");
+                if (agentBox) agentBox.innerHTML = `点击右上角「召集 Agent 会诊」，获取 墨.ML 多个大模型对 ${d.name || code} 的多空共识评分与研报视角...`;
+
+                const kg = d.knowledge_graph || {};
+                document.getElementById("dos-kg-degree").innerText = kg.degree ? `图中心度: ${kg.degree} · 关联节点: ${kg.related_count}` : "";
+                const nodesEl = document.getElementById("dos-kg-nodes");
+                const nbrs = kg.neighbors || [];
+                if (nbrs.length) {
+                    let nHtml = "";
+                    nbrs.forEach(n => {
+                        nHtml += `<span style="background:var(--bg); border:1px solid var(--border); padding:3px 8px; border-radius:2px; font-size:11px;">
+                            <span style="color:var(--dai);">${n.relation}:</span>
+                            <span style="color:var(--text); font-weight:500;">${n.name}</span>
+                            <span style="color:var(--text2); font-size:10px;">(${n.industry || n.type})</span>
+                        </span>`;
+                    });
+                    nodesEl.innerHTML = nHtml;
+                } else {
+                    nodesEl.innerHTML = '<span style="font-size:12px; color:var(--text2);">暂无直接关联产业链实体拓扑节点</span>';
+                }
+
+                const links = d.cross_links || {};
+                document.getElementById("link-vela").href = links.vela || "#";
+                document.getElementById("link-finance").href = links.finance || "#";
+                document.getElementById("link-kg").href = links.kg || "#";
+                document.getElementById("link-monitor").href = links.monitor || "#";
+                document.getElementById("link-sentinel").href = links.sentinel || "#";
+                document.getElementById("link-analysis").href = links.analysis || "#";
+            } catch (e) {
+                console.warn("openStockDossier error:", e);
+            }
+        }
+
+        function closeStockDossier() {
+            const modal = document.getElementById("dossierModal");
+            if (modal) modal.style.display = "none";
+        }
+
+        async function pushSingleToMoml(code, name) {
+            try {
+                const res = await fetch("/api/bridge/moml/push-paper", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        amount: 50000,
+                        signals: [{ ticker: code, name: name, score: 85, weight: 1.0 }]
+                    })
+                });
+                const data = await res.json();
+                if (data.status === "success") {
+                    alert(`✅ 已向 墨.ML QuantOS 提交买入委托！已下单 ${code}`);
+                    openStockDossier(code);
+                    loadMomlPaper();
+                } else {
+                    alert("委托失败: " + (data.error || "未知原因"));
+                }
+            } catch (e) {
+                alert("异常: " + e);
+            }
+        }
+
+        async function requestMomlAgentResearch() {
+            const rawCode = document.getElementById("dos-code").innerText.trim();
+            const box = document.getElementById("dos-agent-research");
+            box.innerHTML = `<div style="color:var(--lan); padding:8px 0;">⏳ 正在呼叫 墨.ML 8800 多Agent投研议会（派发 DeepSeek、Agnes、Jev 等模型并发会诊研判）...</div>`;
+            try {
+                const res = await fetch("/api/bridge/moml/agent-research", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ code: rawCode })
+                });
+                const d = await res.json();
+                if (d && d.ok) {
+                    const cs = d.report?.consensus || {};
+                    const views = d.report?.views || [];
+                    const dir = cs.direction === "bull" ? "看多" : (cs.direction === "bear" ? "看空" : (cs.direction === "flat" ? "中性" : "待定"));
+                    const dirColor = cs.direction === "bull" ? "var(--green)" : (cs.direction === "bear" ? "var(--red)" : "var(--zhe)");
+                    let html = `
+                    <div style="display:flex; gap:16px; align-items:baseline; margin-bottom:8px; flex-wrap:wrap;">
+                        <span style="font-size:14px; font-weight:700; color:${dirColor};">${dir}</span>
+                        <span>共识得分: <b style="color:var(--text); font-size:14px;">${cs.avg_score || 50}</b> 分 (50=中性)</span>
+                        <span>一致度: <b style="color:var(--lan);">${((cs.agreement || 0)*100).toFixed(0)}%</b></span>
+                        <span style="color:var(--text2); font-size:11px;">有效Agent: ${cs.n_ok}/${cs.n_total}</span>
+                    </div>`;
+                    if (views.length) {
+                        html += `<div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">`;
+                        views.forEach(v => {
+                            const vColor = v.direction === "bull" ? "var(--green)" : (v.direction === "bear" ? "var(--red)" : "var(--text2)");
+                            html += `
+                            <div style="background:var(--bg); border:1px solid var(--border); padding:6px 10px; border-radius:2px; font-size:11px;">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:2px;">
+                                    <b>${v.name}</b>
+                                    <span style="color:${vColor}; font-weight:600;">${v.ok ? `${v.direction} (分:${v.score})` : '未连接/离线'}</span>
+                                </div>
+                                <div style="color:var(--text2);">${v.one_line || v.error || '已记录视角'}</div>
+                            </div>`;
+                        });
+                        html += `</div>`;
+                    }
+                    box.innerHTML = html;
+                } else {
+                    box.innerHTML = `<div style="color:var(--zhu)">会诊未能返回: ${d.error || '8800 未响应'}</div>`;
+                }
+            } catch(e) {
+                box.innerHTML = `<div style="color:var(--zhu)">请求异常: ${e}</div>`;
+            }
+        }
+
+        // =========================================================================
+        // 三大进阶量化功能脚本 (SRE 熔断 / Löwdin 正交热力图 / 交互式回测)
+        // =========================================================================
+
+        // 1. SRE 全天候智能熔断状态机
+        async function loadCircuitBreakerStatus() {
+            try {
+                const res = await fetch("/api/risk/circuit-breaker");
+                const d = await res.json();
+                if (!d || d.error) return;
+
+                const badge = document.getElementById("cb-state-badge");
+                const mult = document.getElementById("cb-multiplier");
+                const sub = document.getElementById("cb-mult-sub");
+                const alertBox = document.getElementById("cb-alert-box");
+
+                const state = d.current_state || "NORMAL";
+                const pMult = d.position_multiplier !== undefined ? d.position_multiplier : 1.0;
+                mult.innerText = `${(pMult * 100).toFixed(0)}%`;
+
+                if (state === "NORMAL") {
+                    badge.innerText = "NORMAL · 正常交易";
+                    badge.style.background = "rgba(86,154,120,0.15)";
+                    badge.style.color = "var(--qing)";
+                    badge.style.borderColor = "rgba(86,154,120,0.3)";
+                    mult.style.color = "var(--qing)";
+                    sub.innerText = "允许全额风控仓位敞口 (100%)";
+                    alertBox.style.display = "none";
+                } else if (state === "WARNING") {
+                    badge.innerText = "WARNING · 预警削减仓位";
+                    badge.style.background = "rgba(201,153,90,0.15)";
+                    badge.style.color = "var(--zhe)";
+                    badge.style.borderColor = "rgba(201,153,90,0.3)";
+                    mult.style.color = "var(--zhe)";
+                    sub.innerText = "已主动削减 30% 风险敞口，仓位上限锁定 70%";
+                    alertBox.style.display = "block";
+                    alertBox.style.background = "rgba(201,153,90,0.12)";
+                    alertBox.style.borderColor = "rgba(201,153,90,0.3)";
+                    alertBox.style.color = "var(--zhe)";
+                    alertBox.innerText = `⚠️ 预警提示：回撤/漂移接近警戒阈值，正在执行滞后回滞恢复观察 (等待连续 ${d.thresholds?.recovery_patience_periods || 2} 期低于 1% 回撤)`;
+                } else if (state === "HALTED") {
+                    badge.innerText = "HALTED · 硬熔断安全闭锁";
+                    badge.style.background = "rgba(212,84,74,0.15)";
+                    badge.style.color = "var(--zhu)";
+                    badge.style.borderColor = "rgba(212,84,74,0.3)";
+                    mult.style.color = "var(--zhu)";
+                    sub.innerText = "硬熔断锁定！0% 仓位禁止开仓，需风控主管审核解锁";
+                    alertBox.style.display = "block";
+                    alertBox.style.background = "rgba(212,84,74,0.15)";
+                    alertBox.style.borderColor = "rgba(212,84,74,0.3)";
+                    alertBox.style.color = "var(--zhu)";
+                    alertBox.innerText = `🚨 硬熔断触发：${d.halt_reason || '超出极限风险阈值'} (触发时间: ${d.halt_time ? d.halt_time.replace('T', ' ').slice(0, 19) : '刚刚'})`;
+                }
+
+                const th = d.thresholds || {};
+                document.getElementById("cb-warn-th").innerText = `回撤 ${(th.warn_drawdown*100).toFixed(1)}% · 漂移 ${(th.warn_drift*100).toFixed(1)}%`;
+                document.getElementById("cb-halt-th").innerText = `回撤 ${(th.halt_drawdown*100).toFixed(1)}% · 漂移 ${(th.halt_drift*100).toFixed(1)}%`;
+                document.getElementById("cb-rec-th").innerText = `回撤 ≤${(th.recovery_drawdown*100).toFixed(1)}% · 连续 ${th.recovery_patience_periods} 期`;
+
+                const hist = d.state_history || [];
+                document.getElementById("cb-history-count").innerText = hist.length;
+                const histList = document.getElementById("cb-history-list");
+                if (hist.length > 0) {
+                    let hHtml = "";
+                    hist.slice().reverse().forEach(h => {
+                        const ts = (h.timestamp || "").replace('T', ' ').slice(11, 19);
+                        if (h.type === "MANUAL_RESET") {
+                            hHtml += `<div style="color:var(--qing);"><span style="color:var(--text2)">[${ts}]</span> [人工解锁] 操作人: ${h.operator} · 理由: ${h.memo}</div>`;
+                        } else {
+                            const c = h.new_state === "HALTED" ? "var(--zhu)" : (h.new_state === "WARNING" ? "var(--zhe)" : "var(--qing)");
+                            hHtml += `<div><span style="color:var(--text2)">[${ts}]</span> 状态迁移: ${h.prev_state} → <span style="color:${c}; font-weight:600;">${h.new_state}</span> (回撤: ${(h.drawdown*100).toFixed(2)}%, 仓位系数: ${(h.position_multiplier*100).toFixed(0)}%)</div>`;
+                        }
+                    });
+                    histList.innerHTML = hHtml;
+                } else {
+                    histList.innerHTML = `<div style="color:var(--text2)">暂无状态转移事件流水（运行平稳）</div>`;
+                }
+            } catch (e) {
+                console.warn("loadCircuitBreakerStatus error:", e);
+            }
+        }
+
+        async function triggerCbStressTest(drawdown, drift) {
+            try {
+                const res = await fetch("/api/risk/circuit-breaker/evaluate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ drawdown, drift, info: { source: "ManualStressTest" } })
+                });
+                const d = await res.json();
+                loadCircuitBreakerStatus();
+            } catch (e) {
+                alert("风控测试失败: " + e);
+            }
+        }
+
+        async function resetCircuitBreaker() {
+            const memo = prompt("请输入风控复核审核说明:", "人工复核风控指标正常，解除熔断闭锁");
+            if (!memo) return;
+            try {
+                const res = await fetch("/api/risk/circuit-breaker/reset", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ operator: "RiskAdmin", memo: memo })
+                });
+                const d = await res.json();
+                alert(`✅ 熔断已解除，系统恢复 ${d.state} 正常交易状态`);
+                loadCircuitBreakerStatus();
+            } catch (e) {
+                alert("解除熔断失败: " + e);
+            }
+        }
+
+        // 2. Löwdin 对称正交化与特征共线性热力图
+        let currentOrthGroup = "core_momentum";
+
+        function switchOrthGroup(group) {
+            currentOrthGroup = group;
+            document.querySelectorAll(".orth-tab").forEach(btn => {
+                btn.classList.remove("active");
+                btn.style.background = "transparent";
+            });
+            const activeBtn = document.getElementById(`tab-${group}`);
+            if (activeBtn) {
+                activeBtn.classList.add("active");
+                activeBtn.style.background = "var(--surface-hi)";
+            }
+            loadOrthogonalMatrix();
+        }
+
+        async function loadOrthogonalMatrix() {
+            try {
+                const rawBox = document.getElementById("rawHeatmapContainer");
+                const orthBox = document.getElementById("orthHeatmapContainer");
+                rawBox.innerHTML = '<div style="color:var(--text2); padding:20px; text-align:center;">计算原始共线性特征阵中...</div>';
+                orthBox.innerHTML = '<div style="color:var(--text2); padding:20px; text-align:center;">求解 Löwdin 对称正交矩阵中...</div>';
+
+                const res = await fetch(`/api/factors/orthogonal-matrix?group=${currentOrthGroup}`);
+                const d = await res.json();
+                if (!d || d.error) {
+                    rawBox.innerHTML = `<div style="color:var(--zhu)">加载失败: ${d.error}</div>`;
+                    return;
+                }
+
+                document.getElementById("orth-raw-cond").innerText = Number(d.raw_condition_number).toFixed(2);
+                document.getElementById("orth-new-cond").innerText = Number(d.orth_condition_number).toFixed(4);
+                document.getElementById("orth-ratio").innerText = `${Number(d.condition_improvement_ratio).toFixed(1)}x`;
+                document.getElementById("orth-sim-score").innerText = `${d.information_similarity_score}%`;
+
+                document.getElementById("raw-max-corr-label").innerText = `最大非对角相关: ${(d.max_raw_correlation * 100).toFixed(1)}%`;
+                document.getElementById("orth-max-corr-label").innerText = `非对角最大值: ${Number(d.max_orth_correlation).toExponential(2)}`;
+
+                renderHeatmapTable("rawHeatmapContainer", d.factors, d.raw_matrix, false);
+                renderHeatmapTable("orthHeatmapContainer", d.factors, d.orth_matrix, true);
+            } catch (e) {
+                console.warn("loadOrthogonalMatrix error:", e);
+            }
+        }
+
+        function renderHeatmapTable(containerId, factors, matrix, isOrth) {
+            const container = document.getElementById(containerId);
+            if (!container || !factors || !matrix) return;
+
+            const n = factors.length;
+            let html = `<table style="width:100%; border-collapse:collapse; font-size:11px; font-family:var(--mono); text-align:center;">`;
+            
+            // 表头
+            html += `<tr><th style="padding:6px; color:var(--text2); border-bottom:1px solid var(--line); font-weight:normal; text-align:left;">因子</th>`;
+            factors.forEach(f => {
+                html += `<th style="padding:4px 6px; color:var(--text2); border-bottom:1px solid var(--line); font-weight:normal; white-space:nowrap;" title="${f.name}">${f.id.length > 8 ? f.id.slice(0, 8) + '..' : f.id}</th>`;
+            });
+            html += `</tr>`;
+
+            // 矩阵各行
+            for (let i = 0; i < n; i++) {
+                html += `<tr>`;
+                html += `<td style="padding:6px; color:var(--text2); border-bottom:1px solid rgba(240,235,224,0.05); text-align:left; white-space:nowrap;" title="${factors[i].name}">${factors[i].id.length > 9 ? factors[i].id.slice(0, 9) + '..' : factors[i].id}</td>`;
+                for (let j = 0; j < n; j++) {
+                    const r = matrix[i][j];
+                    let bg = "rgba(240,235,224,0.02)";
+                    let color = "var(--text2)";
+                    let displayVal = "";
+
+                    if (i === j) {
+                        bg = isOrth ? "rgba(86,154,120,0.22)" : "rgba(201,153,90,0.22)";
+                        color = isOrth ? "var(--qing)" : "var(--zhe)";
+                        displayVal = "1.00";
+                    } else if (isOrth) {
+                        displayVal = "0.00";
+                        color = "rgba(240,235,224,0.25)";
+                    } else {
+                        const absR = Math.abs(r);
+                        displayVal = r.toFixed(2);
+                        if (absR >= 0.7) {
+                            bg = `rgba(212,84,74, ${0.15 + absR * 0.45})`;
+                            color = "#fff";
+                        } else if (absR >= 0.3) {
+                            bg = `rgba(201,153,90, ${0.1 + absR * 0.35})`;
+                            color = "var(--text)";
+                        } else {
+                            color = "var(--text2)";
+                        }
+                    }
+
+                    const tip = `${factors[i].name} (${factors[i].id}) × ${factors[j].name} (${factors[j].id}): r = ${r.toFixed(4)}`;
+                    html += `<td style="padding:4px 6px; background:${bg}; color:${color}; border:1px solid rgba(240,235,224,0.05); cursor:default;" title="${tip}">${displayVal}</td>`;
+                }
+                html += `</tr>`;
+            }
+            html += `</table>`;
+            container.innerHTML = html;
+        }
+
+        // 3. 实时交互式策略回测仿真工作台
+        async function executeCustomBacktest() {
+            const code = (document.getElementById("bt-code-input").value || "600519").trim();
+            const strategy = document.getElementById("bt-strat-select").value;
+            const days = parseInt(document.getElementById("bt-days-slider").value, 10);
+            const stopLoss = parseFloat(document.getElementById("bt-sl-slider").value) / 100.0;
+            const takeProfit = parseFloat(document.getElementById("bt-tp-slider").value) / 100.0;
+            const capital = parseFloat(document.getElementById("bt-cap-input").value) || 1000000;
+
+            const chartBox = document.getElementById("customBtChart");
+            const tradesBox = document.getElementById("customBtTrades");
+            chartBox.innerHTML = '<div style="color:var(--text2); font-size:12px;">正在仿真运行日线策略与风控回测...</div>';
+            tradesBox.innerHTML = '<div style="color:var(--text2); font-size:11px; padding:20px; text-align:center;">计算订单流水中...</div>';
+
+            try {
+                const res = await fetch("/api/backtest/custom", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        code: code,
+                        days: days,
+                        strategy: strategy,
+                        stop_loss: stopLoss,
+                        take_profit: takeProfit,
+                        initial_capital: capital
+                    })
+                });
+                const d = await res.json();
+                if (!d || d.error) {
+                    chartBox.innerHTML = `<div style="color:var(--zhu); font-size:12px; padding:20px;">回测失败: ${d.error || '未知错误'}</div>`;
+                    return;
+                }
+
+                // 渲染关键指标
+                const cumEl = document.getElementById("cbt-cum");
+                cumEl.innerText = `${d.total_return_pct >= 0 ? '+' : ''}${d.total_return_pct.toFixed(2)}%`;
+                cumEl.style.color = d.total_return_pct >= 0 ? "var(--green)" : "var(--red)";
+
+                const annEl = document.getElementById("cbt-ann");
+                annEl.innerText = `${d.annual_return_pct >= 0 ? '+' : ''}${d.annual_return_pct.toFixed(2)}%`;
+                annEl.style.color = d.annual_return_pct >= 0 ? "var(--green)" : "var(--red)";
+
+                const alphaEl = document.getElementById("cbt-alpha");
+                alphaEl.innerText = `${d.alpha_pct >= 0 ? '+' : ''}${d.alpha_pct.toFixed(2)}%`;
+                alphaEl.style.color = d.alpha_pct >= 0 ? "var(--lan)" : "var(--text2)";
+
+                document.getElementById("cbt-mdd").innerText = `${d.max_drawdown_pct.toFixed(2)}%`;
+                document.getElementById("cbt-sharpe").innerText = d.sharpe_ratio.toFixed(2);
+                document.getElementById("cbt-winrate").innerText = `${d.win_rate_pct.toFixed(1)}%`;
+                document.getElementById("cbt-plr").innerText = d.profit_loss_ratio.toFixed(2);
+
+                document.getElementById("cbt-final-val").innerText = `期末资产: ¥${Number(d.final_capital).toLocaleString()} (Alpha: ${d.alpha_pct >= 0 ? '+' : ''}${d.alpha_pct}%)`;
+                document.getElementById("cbt-trades-count").innerText = `${d.total_trades} 笔交易 (买入 ${d.buy_trades} · 卖出 ${d.sell_trades})`;
+
+                // 渲染交易明细
+                const trades = d.trades || [];
+                if (trades.length > 0) {
+                    let tHtml = "";
+                    trades.slice().reverse().forEach(t => {
+                        const isBuy = t.action === "BUY";
+                        const actColor = isBuy ? "var(--zhu)" : "var(--qing)";
+                        const pnlColor = t.pnl >= 0 ? "var(--green)" : "var(--red)";
+                        tHtml += `
+                        <div style="padding:6px 8px; border-bottom:1px solid rgba(240,235,224,0.06); display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <span style="color:var(--text2); margin-right:6px;">${t.date}</span>
+                                <span style="color:${actColor}; font-weight:700; margin-right:6px;">${t.action}</span>
+                                <span style="color:var(--text);">${t.shares}股 @ ¥${t.price}</span>
+                            </div>
+                            <div style="text-align:right;">
+                                ${isBuy ? `<span style="color:var(--text2);">¥${t.cost}</span>` : `<span style="color:${pnlColor}; font-weight:600;">${t.pnl >= 0 ? '+' : ''}¥${t.pnl} (${t.pnl_pct >= 0 ? '+' : ''}${t.pnl_pct}%)</span>`}
+                                <span style="font-size:10px; color:var(--text2); margin-left:6px;">(${t.reason})</span>
+                            </div>
+                        </div>`;
+                    });
+                    tradesBox.innerHTML = tHtml;
+                } else {
+                    tradesBox.innerHTML = `<div style="color:var(--text2); text-align:center; padding:30px 0;">该周期内无触发交易信号</div>`;
+                }
+
+                // 渲染净值曲线
+                renderCustomBacktestChart(d.equity_curve);
+            } catch (e) {
+                chartBox.innerHTML = `<div style="color:var(--zhu); font-size:12px;">请求异常: ${e}</div>`;
+            }
+        }
+
+        function renderCustomBacktestChart(curve) {
+            const container = document.getElementById("customBtChart");
+            if (!container || !curve || curve.length < 2) {
+                container.innerHTML = '<div style="color:var(--text2); font-size:12px;">暂无足够净值点数</div>';
+                return;
+            }
+
+            const w = container.clientWidth || 500;
+            const h = 200;
+            const pad = 24;
+
+            const equities = curve.map(c => c.equity);
+            const minEq = Math.min(...equities);
+            const maxEq = Math.max(...equities);
+            const span = (maxEq - minEq) || 1;
+
+            const n = curve.length;
+            const points = curve.map((c, i) => {
+                const x = pad + (i / (n - 1)) * (w - pad * 2);
+                const y = h - pad - ((c.equity - minEq) / span) * (h - pad * 2);
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+            });
+
+            const polylineStr = points.join(" ");
+            const firstPt = points[0].split(",");
+            const lastPt = points[points.length - 1].split(",");
+            const areaStr = `${points.join(" ")} ${lastPt[0]},${h - pad} ${firstPt[0]},${h - pad}`;
+
+            const startVal = `¥${Number(curve[0].equity).toLocaleString()}`;
+            const endVal = `¥${Number(curve[n - 1].equity).toLocaleString()}`;
+            const startDate = curve[0].date;
+            const endDate = curve[n - 1].date;
+
+            container.innerHTML = `
+                <svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="display:block;">
+                    <defs>
+                        <linearGradient id="eqGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="var(--lan)" stop-opacity="0.3"/>
+                            <stop offset="100%" stop-color="var(--lan)" stop-opacity="0.0"/>
+                        </linearGradient>
+                    </defs>
+                    <line x1="${pad}" y1="${pad}" x2="${w - pad}" y2="${pad}" stroke="rgba(240,235,224,0.06)" stroke-dasharray="3,3"/>
+                    <line x1="${pad}" y1="${h/2}" x2="${w - pad}" y2="${h/2}" stroke="rgba(240,235,224,0.06)" stroke-dasharray="3,3"/>
+                    <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="rgba(240,235,224,0.1)"/>
+                    <polygon points="${areaStr}" fill="url(#eqGrad)"/>
+                    <polyline points="${polylineStr}" fill="none" stroke="var(--lan)" stroke-width="2"/>
+                    <text x="${pad}" y="${pad - 6}" font-size="10" fill="var(--text2)" font-family="var(--mono)">Max: ¥${Math.round(maxEq).toLocaleString()}</text>
+                    <text x="${pad}" y="${h - 6}" font-size="10" fill="var(--text2)" font-family="var(--mono)">${startDate} (${startVal})</text>
+                    <text x="${w - pad}" y="${h - 6}" font-size="10" fill="var(--lan)" font-family="var(--mono)" text-anchor="end">${endDate} (${endVal})</text>
+                </svg>
+            `;
+        }
+
+        function triggerDossierBacktest() {
+            const rawCode = document.getElementById("dos-code").innerText.replace(/^[A-Z]+/, "");
+            closeStockDossier();
+            const input = document.getElementById("bt-code-input");
+            if (input) input.value = rawCode;
+            executeCustomBacktest();
+            const panel = document.getElementById("customBacktestPanel");
+            if (panel) panel.scrollIntoView({ behavior: "smooth" });
+        }
+
+        function scrollToPanel(panelId) {
+            const el = document.getElementById(panelId);
+            if (el) el.scrollIntoView({ behavior: "smooth" });
+        }
+
+        // ==========================================
+        // 4. 宏观市场状态机识别 (Market Regime)
+        // ==========================================
+        async function loadMarketRegime() {
+            try {
+                const res = await fetch("/api/regime/current");
+                const d = await res.json();
+                if (!d || !d.ok) return;
+
+                // 更新顶部胶囊
+                const pDot = document.getElementById("marketRegimeDot");
+                const pText = document.getElementById("marketRegimeText");
+                if (pText) pText.innerText = `市场: ${d.regime_cn}`;
+                if (pDot) {
+                    if (d.regime === "BULL_MOMENTUM") pDot.style.background = "var(--qing)";
+                    else if (d.regime === "BEAR_PANIC") pDot.style.background = "var(--zhu)";
+                    else if (d.regime === "HIGH_VOL_CHOPPY") pDot.style.background = "var(--zhe)";
+                    else pDot.style.background = "var(--cang)";
+                }
+
+                // 更新主看板
+                const badge = document.getElementById("mr-regime-badge");
+                if (badge) {
+                    badge.innerText = `${d.regime_cn} (${(d.confidence * 100).toFixed(0)}% 置信度)`;
+                    if (d.regime === "BULL_MOMENTUM") {
+                        badge.style.background = "rgba(86,154,120,0.15)";
+                        badge.style.color = "var(--qing)";
+                        badge.style.borderColor = "rgba(86,154,120,0.3)";
+                    } else if (d.regime === "BEAR_PANIC") {
+                        badge.style.background = "rgba(212,84,74,0.15)";
+                        badge.style.color = "var(--zhu)";
+                        badge.style.borderColor = "rgba(212,84,74,0.3)";
+                    } else {
+                        badge.style.background = "rgba(111,146,181,0.15)";
+                        badge.style.color = "var(--cang)";
+                        badge.style.borderColor = "rgba(111,146,181,0.3)";
+                    }
+                }
+
+                document.getElementById("mr-multiplier").innerText = `${(d.position_multiplier * 100).toFixed(0)}%`;
+                document.getElementById("mr-vol").innerText = `${d.metrics.annualized_vol20_pct}%`;
+                document.getElementById("mr-vol-percentile").innerText = `历史分位: ${(d.metrics.vol_percentile * 100).toFixed(1)}%`;
+                document.getElementById("mr-ma-spread").innerText = `${d.metrics.ma_spread_pct >= 0 ? '+' : ''}${d.metrics.ma_spread_pct}%`;
+                document.getElementById("mr-ma-desc").innerText = `RSI14: ${d.metrics.rsi14} · 20日ROC: ${d.metrics.roc20_pct}%`;
+
+                const sreEl = document.getElementById("mr-sre-tighten");
+                if (d.circuit_breaker_tighten) {
+                    sreEl.innerText = "⚡ 自动收紧至 2.5%";
+                    sreEl.style.color = "var(--zhu)";
+                } else {
+                    sreEl.innerText = "基准 4.0% 熔断";
+                    sreEl.style.color = "var(--qing)";
+                }
+
+                document.getElementById("mrSummary").innerText = d.summary;
+                document.getElementById("mr-index-level").innerText = `基准合成指数: ${d.metrics.current_index_level}`;
+
+                const stratBox = document.getElementById("mrStrategies");
+                if (stratBox && d.favored_strategies) {
+                    stratBox.innerHTML = d.favored_strategies.map(s => `
+                        <span style="font-size:11px; padding:2px 8px; border-radius:2px; background:var(--surface); border:1px solid var(--line); color:var(--text);">${s}</span>
+                    `).join("");
+                }
+
+                renderMarketRegimeChart(d.recent_curve);
+            } catch (e) {
+                console.error("loadMarketRegime error:", e);
+            }
+        }
+
+        function renderMarketRegimeChart(curve) {
+            const container = document.getElementById("mrChart");
+            if (!container || !curve || curve.length < 2) return;
+            const w = container.clientWidth || 400;
+            const h = 120;
+            const pad = 16;
+            const vals = curve.map(c => c.value);
+            const minV = Math.min(...vals);
+            const maxV = Math.max(...vals);
+            const span = (maxV - minV) || 1;
+            const n = curve.length;
+
+            const pts = curve.map((c, i) => {
+                const x = pad + (i / (n - 1)) * (w - pad * 2);
+                const y = h - pad - ((c.value - minV) / span) * (h - pad * 2);
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+            });
+
+            container.innerHTML = `
+                <svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="display:block;">
+                    <polyline points="${pts.join(' ')}" fill="none" stroke="var(--qing)" stroke-width="2"/>
+                    <text x="${pad}" y="${h - 4}" font-size="9" fill="var(--text2)" font-family="var(--mono)">${curve[0].date} (${curve[0].value})</text>
+                    <text x="${w - pad}" y="${h - 4}" font-size="9" fill="var(--qing)" font-family="var(--mono)" text-anchor="end">${curve[n-1].date} (${curve[n-1].value})</text>
+                </svg>
+            `;
+        }
+
+        // ==========================================
+        // 5. 机构级投资组合优化器 (Portfolio Optimizer)
+        // ==========================================
+        let lastOptimizedAllocations = [];
+
+        function fillTopSignalsToOptimizer() {
+            if (currentSignals && currentSignals.length > 0) {
+                const codes = currentSignals.slice(0, 5).map(s => s.ticker || s.code);
+                document.getElementById("opt-codes-input").value = codes.join(", ");
+                runPortfolioOptimizer();
+            } else {
+                alert("当前暂无可用的优选信号列表");
+            }
+        }
+
+        async function runPortfolioOptimizer() {
+            const rawCodes = document.getElementById("opt-codes-input").value;
+            const codes = rawCodes.split(",").map(c => c.trim()).filter(Boolean);
+            if (codes.length < 2) {
+                alert("请至少输入 2 只股票代码进行组合优化");
+                return;
+            }
+            const method = document.querySelector('input[name="optMethod"]:checked').value;
+            const days = parseInt(document.getElementById("opt-days-select").value);
+
+            const allocBox = document.getElementById("optAllocationsBox");
+            allocBox.innerHTML = '<div style="color:var(--text2); font-size:12px; text-align:center; padding:20px;">正在求解二次规划最优解...</div>';
+
+            try {
+                const res = await fetch("/api/portfolio/optimize", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ codes, method, lookback_days: days })
+                });
+                const d = await res.json();
+                if (!d || !d.ok) {
+                    allocBox.innerHTML = `<div style="color:var(--zhu); font-size:12px; padding:15px;">优化失败: ${d.error || '未知错误'}</div>`;
+                    return;
+                }
+
+                lastOptimizedAllocations = d.allocations || [];
+
+                document.getElementById("opt-exp-ret").innerText = `${d.portfolio_stats.expected_annual_return_pct}%`;
+                document.getElementById("opt-exp-vol").innerText = `${d.portfolio_stats.expected_annual_vol_pct}%`;
+                document.getElementById("opt-sharpe").innerText = d.portfolio_stats.sharpe_ratio;
+                document.getElementById("opt-div-ratio").innerText = `${d.portfolio_stats.diversification_ratio}x`;
+
+                // 渲染权重条形图
+                allocBox.innerHTML = d.allocations.map(a => `
+                    <div style="background:var(--bg); border:1px solid var(--line); padding:8px 10px; border-radius:2px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; margin-bottom:4px;">
+                            <span style="font-family:var(--mono); font-weight:600; color:var(--text); cursor:pointer;" onclick="openStockDossier('${a.code}')">${a.code}</span>
+                            <span style="font-family:var(--mono); color:var(--qing); font-weight:600;">配置: ${a.weight_pct}%</span>
+                            <span style="font-size:10px; color:var(--text2);">风险贡献: ${a.risk_contrib_pct}%</span>
+                            <span style="font-size:10px; color:var(--text2);">年化波: ${a.annual_vol_pct}%</span>
+                        </div>
+                        <div style="height:6px; background:var(--surface); border-radius:3px; overflow:hidden;">
+                            <div style="width:${a.weight_pct}%; height:100%; background:var(--qing);"></div>
+                        </div>
+                    </div>
+                `).join("");
+
+                // 渲染相关系数矩阵
+                const corrBox = document.getElementById("optCorrMatrixBox");
+                if (d.correlation_matrix && d.asset_labels) {
+                    const labels = d.asset_labels;
+                    let tableHtml = '<table style="width:100%; text-align:center; border-collapse:collapse;"><thead><tr><th></th>';
+                    labels.forEach(l => { tableHtml += `<th style="padding:4px; font-size:10px; color:var(--text2);">${l.replace(/^[A-Z]+/, '')}</th>`; });
+                    tableHtml += '</tr></thead><tbody>';
+                    d.correlation_matrix.forEach((row, i) => {
+                        tableHtml += `<tr><td style="font-weight:600; font-size:10px; padding:4px; color:var(--text);">${labels[i].replace(/^[A-Z]+/, '')}</td>`;
+                        row.forEach((val, j) => {
+                            const bg = i === j ? 'rgba(201,153,90,0.1)' : Math.abs(val) > 0.6 ? 'rgba(212,84,74,0.1)' : 'transparent';
+                            tableHtml += `<td style="padding:4px; font-size:10px; background:${bg}; color:${val > 0.5 ? 'var(--text)' : 'var(--text2)'};">${val}</td>`;
+                        });
+                        tableHtml += '</tr>';
+                    });
+                    tableHtml += '</tbody></table>';
+                    corrBox.innerHTML = tableHtml;
+                }
+            } catch (e) {
+                allocBox.innerHTML = `<div style="color:var(--zhu); font-size:12px;">请求异常: ${e}</div>`;
+            }
+        }
+
+        async function pushOptimizedToMomlPaper() {
+            if (!lastOptimizedAllocations || lastOptimizedAllocations.length === 0) {
+                alert("请先求解最优投资组合权重！");
+                return;
+            }
+            if (!confirm(`确认按优化器权重推送到 墨.ML 模拟盘建仓？\n标的数: ${lastOptimizedAllocations.length}\n总建仓金: 200,000 元`)) return;
+
+            const signals = lastOptimizedAllocations.map(a => ({
+                ticker: a.code,
+                code: a.code,
+                weight_num: a.weight
+            }));
+
+            try {
+                const res = await fetch("/api/bridge/moml/push-paper", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ signals: signals, total_amount: 200000 })
+                });
+                const d = await res.json();
+                if (d.ok) {
+                    alert(`✅ 优化组合推单成功！共执行 ${d.orders.length} 笔订单，当前可用现金: ¥${d.cash.toLocaleString()}`);
+                    loadMomlPaper();
+                } else {
+                    alert("推单异常: " + (d.error || JSON.stringify(d)));
+                }
+            } catch (e) {
+                alert("推单失败: " + e);
+            }
+        }
+
+        // ==========================================
+        // 6. 流水线调度器与看门狗 (Pipeline Scheduler)
+        // ==========================================
+        async function loadPipelineScheduler() {
+            try {
+                const res = await fetch("/api/pipeline/scheduler");
+                const d = await res.json();
+                if (!d || !d.ok) return;
+
+                const pDot = document.getElementById("schedulerDot");
+                const pText = document.getElementById("schedulerText");
+                const badge = document.getElementById("sched-status-badge");
+
+                if (d.is_busy) {
+                    if (pDot) pDot.style.background = "var(--zhe)";
+                    if (pText) pText.innerText = "调度: 运行中...";
+                    if (badge) {
+                        badge.innerText = "RUNNING · 流水线执行中";
+                        badge.style.background = "rgba(201,153,90,0.15)";
+                        badge.style.color = "var(--zhe)";
+                    }
+                } else {
+                    if (pDot) pDot.style.background = "var(--qing)";
+                    if (pText) pText.innerText = `调度: 空闲 (${d.target_time})`;
+                    if (badge) {
+                        badge.innerText = `IDLE · 计划 ${d.target_time}`;
+                        badge.style.background = "rgba(86,154,120,0.15)";
+                        badge.style.color = "var(--qing)";
+                    }
+                }
+
+                document.getElementById("sched-last-run").innerText = d.last_run_time || "从未执行";
+                document.getElementById("sched-last-status").innerText = `执行状态: ${d.last_status}`;
+                document.getElementById("sched-thread-status").innerText = d.poll_thread_alive ? "ACTIVE · 守护中" : "STANDBY · 就绪";
+            } catch (e) {
+                console.error("loadPipelineScheduler error:", e);
+            }
+        }
+
+        async function triggerPipelineSchedulerManual() {
+            if (!confirm("确认立即触发量化全流程流水线执行？\n（包含数据抓取、特征工程、模型重训与正交化，后台异步执行）")) return;
+            try {
+                const res = await fetch("/api/pipeline/scheduler/trigger", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ skip_fetch: false })
+                });
+                const d = await res.json();
+                if (d.ok) {
+                    alert("🚀 流水线已在后台启动执行！看门狗正处于守护监控态。");
+                    loadPipelineScheduler();
+                } else {
+                    alert("触发跳过: " + (d.message || "调度器繁忙"));
+                }
+            } catch (e) {
+                alert("触发失败: " + e);
+            }
+        }
+
+        loadEcosystemRadar();
+        loadMomlSignals();
+        checkMomlBridge();
+        loadMomlPaper();
+        loadCircuitBreakerStatus();
+        loadOrthogonalMatrix();
+        executeCustomBacktest();
+        loadMarketRegime();
+        runPortfolioOptimizer();
+        loadPipelineScheduler();
+        loadData();
+        loadBacktest();
+        // 连桥状态与数据定时刷新
+        setInterval(async () => {
+            await loadData();
+            await loadBacktest();
+            await checkMomlBridge();
+            await loadEcosystemRadar();
+            await loadCircuitBreakerStatus();
+            await loadMarketRegime();
+            await loadPipelineScheduler();
+        }, 30000);
+    </script>
+</body>
+</html>

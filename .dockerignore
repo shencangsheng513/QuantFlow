@@ -1,0 +1,36 @@
+# 2026-09-10 新增：阻止敏感/大体积文件被打进镜像
+# 背景：config.py.bak 含 MySQL 明文密码，曾被 `COPY quant-platform/ .` 打进镜像
+
+# 备份与密钥（Critical）
+*.bak
+*.old
+*.orig
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python 缓存与构建产物
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# 运行时数据（容器启动后生成，不该固化进镜像）
+logs/
+data/
+models/
+*.pkl
+*.log
+
+# 测试（CI 跑，不进生产镜像）
+tests/
+.mutbak
+
+# 版本控制
+.git/
+.gitignore
+.idea/
+.vscode/

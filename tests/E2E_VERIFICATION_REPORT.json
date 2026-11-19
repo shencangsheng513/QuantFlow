@@ -1,0 +1,293 @@
+{
+  "timestamp": "2026-11-15 22:02:51",
+  "steps": [
+    {
+      "name": "QuantFlow (8770) 服务连通就绪",
+      "passed": true,
+      "details": {
+        "port": 8770
+      }
+    },
+    {
+      "name": "墨.ML (8800) 服务连通就绪",
+      "passed": true,
+      "details": {
+        "port": 8800
+      }
+    },
+    {
+      "name": "QuantFlow 前端页面结构完整性 (包含生态雷达与360°穿透弹窗)",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "has_title": true,
+        "has_radar": true,
+        "has_modal": true
+      }
+    },
+    {
+      "name": "QuantFlow 基础健康接口 /api/health",
+      "passed": true,
+      "details": {
+        "checked_at": "2026-11-15 22:02:52",
+        "db_ok": true,
+        "service": "quant-platform",
+        "sources": [
+          {
+            "human": "6 天前",
+            "label": "最近流水线运行",
+            "status": "fresh"
+          },
+          {
+            "human": "43 行记录 / 27 个版本号，其中 4 个号被多行共用",
+            "label": "模型台账",
+            "rows": 43,
+            "shared_versions": 4,
+            "status": "stale",
+            "versions": 27
+          }
+        ]
+      }
+    },
+    {
+      "name": "QuantFlow 线上模型状态接口 /api/active (防伪四态)",
+      "passed": true,
+      "details": {
+        "code": 404,
+        "state": "none_approved"
+      }
+    },
+    {
+      "name": "全景生态雷达并发巡检 /api/ecosystem/radar",
+      "passed": true,
+      "details": {
+        "elapsed_ms": 599.7,
+        "total": 8,
+        "online": 2,
+        "online_names": [
+          "墨.ML 智能量化中枢",
+          "QuantFlow 量化ML平台"
+        ]
+      }
+    },
+    {
+      "name": "360° 股票全景档案穿透 /api/ecosystem/dossier/600519",
+      "passed": true,
+      "details": {
+        "elapsed_ms": 1639.5,
+        "stock": "贵州茅台 (600519)",
+        "close": 1318.96,
+        "revenue": 13328365.25,
+        "roe": 22.9895,
+        "kg_neighbors_count": 12,
+        "cross_links_count": 8
+      }
+    },
+    {
+      "name": "墨.ML (8800) 跨系统双向连桥状态 /api/bridge/moml/status",
+      "passed": true,
+      "details": {
+        "online": true,
+        "services": [
+          {
+            "health": null,
+            "health_ok": null,
+            "log": "launcher/logs/market-monitor.log",
+            "managed": false,
+            "name": "行情监控",
+            "on_demand": false,
+            "port": 8766,
+            "up": false
+          },
+          {
+            "health": null,
+            "health_ok": null,
+            "log": "launcher/logs/finance-webapp.log",
+            "managed": false,
+            "name": "金融分析平台",
+            "on_demand": false,
+            "port": 8767,
+            "up": false
+          },
+          {
+            "health": null,
+            "health_ok": null,
+            "log": "launcher/logs/knowledge-graph.log",
+            "managed": false,
+            "name": "知识图谱",
+            "on_demand": false,
+            "port": 8768,
+            "up": false
+          },
+          {
+            "health": {
+              "checked_at": "2026-11-15 22:02:53",
+              "db_ok": true,
+              "service": "quant-platform",
+              "sources": [
+                {
+                  "human": "6 天前",
+                  "label": "最近流水线运行",
+                  "status": "fresh"
+                },
+                {
+                  "human": "43 行记录 / 27 个版本号，其中 4 个号被多行共用",
+                  "label": "模型台账",
+                  "rows": 43,
+                  "shared_versions": 4,
+                  "status": "stale",
+                  "versions": 27
+                }
+              ]
+            },
+            "health_ok": true,
+            "log": "launcher/logs/quant-platform.log",
+            "managed": false,
+            "name": "量化平台",
+            "on_demand": false,
+            "port": 8770,
+            "up": true
+          },
+          {
+            "health": null,
+            "health_ok": null,
+            "log": "launcher/logs/rag-finance-qa.log",
+            "managed": false,
+            "name": "RAG 金融问答",
+            "on_demand": false,
+            "port": 5679,
+            "up": false
+          },
+          {
+            "health": null,
+            "health_ok": null,
+            "log": "launcher/logs/langflow.log",
+            "managed": false,
+            "name": "AI 金融助手",
+            "on_demand": true,
+            "port": 7865,
+            "up": false
+          },
+          {
+            "health": null,
+            "health_ok": null,
+            "log": "launcher/logs/superset.log",
+            "managed": false,
+            "name": "Superset 大屏",
+            "on_demand": true,
+            "port": 8088,
+            "up": false
+          },
+          {
+            "health": null,
+            "health_ok": null,
+            "log": "launcher/logs/vela-terminal.log",
+            "managed": false,
+            "name": "Vela 选股终端",
+            "on_demand": false,
+            "port": 8799,
+            "up": false
+          },
+          {
+            "health": null,
+            "health_ok": null,
+            "log": "launcher/logs/daily-brief.log",
+            "managed": false,
+            "name": "日报台",
+            "on_demand": false,
+            "port": 8798,
+            "up": false
+          }
+        ],
+        "uptime": "运行中",
+        "version": "2.2"
+      }
+    },
+    {
+      "name": "跨系统推单到 墨.ML QuantOS 模拟盘 /api/bridge/moml/push-paper",
+      "passed": true,
+      "details": {
+        "cash_remaining": 735864.9990850587,
+        "errors": [],
+        "orders": [
+          {
+            "amount": 131896.0,
+            "code": "SH600519",
+            "name": "贵州茅台",
+            "order_res": {
+              "as_of": "2026-09-07",
+              "cash": 735865.0,
+              "code": "SH600519",
+              "fill": 1320.279,
+              "key": "quantos",
+              "ok": true,
+              "qty": 100.0,
+              "side": "buy"
+            },
+            "price": 1318.9599609375,
+            "qty": 100
+          }
+        ],
+        "orders_count": 1,
+        "positions": {
+          "SH600519": {
+            "avg_cost": 1320.2789208984373,
+            "qty": 200.0
+          }
+        },
+        "status": "success",
+        "total_positions_count": 1
+      }
+    },
+    {
+      "name": "360° 档案即时体现 QuantOS 最新持仓数据",
+      "passed": true,
+      "details": {
+        "held": true,
+        "shares": 200,
+        "avg_cost": 1320.2789208984373
+      }
+    },
+    {
+      "name": "跨应用投研智能语义问答 /api/ecosystem/ask",
+      "passed": true,
+      "details": {
+        "source": "ecosystem_hub:hybrid_synthesis",
+        "confidence": 0.88,
+        "citations": [
+          "集群共享知识库",
+          "A股审计财报数据库",
+          "金融概念库 · 市盈率（P/E Ratio）"
+        ]
+      }
+    },
+    {
+      "name": "墨.ML 端 Sentinel 瑞士晚报报表与数据接口 /panel/sentinel & /api/sentinel/data",
+      "passed": true,
+      "details": {
+        "html_code": 200,
+        "data_code": 200,
+        "code_requested": "600519"
+      }
+    },
+    {
+      "name": "墨.ML 端 Analysis 同业对标报表面板 /panel/analysis",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "has_anl_layout": true
+      }
+    },
+    {
+      "name": "墨.ML 端 QuantOS 策略与模拟盘面板 /panel/quantos",
+      "passed": true,
+      "details": {
+        "status": 200,
+        "has_qos_layout": true
+      }
+    }
+  ],
+  "passed": 14,
+  "failed": 0,
+  "total": 14
+}
